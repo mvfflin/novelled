@@ -785,7 +785,7 @@
 
     let versionCount = 2;
 
-    function selectVersion(version: 'a' | 'b', message: string): void {
+    const selectVersion = (version: 'a' | 'b', message: string): void => {
       const isA = version === 'a';
       pickA.setAttribute('aria-pressed', String(isA));
       pickB.setAttribute('aria-pressed', String(!isA));
@@ -794,7 +794,7 @@
       badgeA.hidden = !isA;
       badgeB.hidden = isA;
       resultText.textContent = message;
-    }
+    };
 
     pickA.addEventListener('click', () => {
       selectVersion('a', 'Versi A (Penulis) dipilih sebagai naskah aktif. Versi B tetap tersimpan.');

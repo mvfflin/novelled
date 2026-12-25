@@ -1,0 +1,13 @@
+---
+import type { Story } from "../lib/story";
+interface Props { story: Story }
+const { story } = Astro.props;
+---
+
+<div class="prose">
+  {story.paragraphs.map((line) => (
+    <p>{line.map(({ text, bold, italic, underline }) => (
+      <span class:list={{ strong: bold, emphasis: italic, underlined: underline }}>{text}</span>
+    ))}</p>
+  ))}
+</div>

@@ -4,27 +4,30 @@ import Layout from "../layouts/Layout.astro";
 
 <Layout
   title="Ketentuan Layanan | Novelled."
-  description="Ketentuan penggunaan halaman pratinjau Novelled., kepemilikan naskah penulis, dan batasan penyimpanan lokal peramban."
+  description="Ketentuan menulis, mengirim, dan memoderasi kisah di Novelled."
   docPage="ketentuan"
 >
   <h1>Ketentuan Layanan</h1>
   <p class="doc-meta">
-    Status layanan: pratinjau awal berbasis peramban lokal.
+    Menulis dan mengirim kisah di Novelled.
   </p>
 
   <p>
-    Halaman ini menjelaskan aturan penggunaan situs pratinjau Novelled. Selama
-    tahap pengembangan awal, seluruh demo meja sunting dan formulir minat akses
-    awal berjalan langsung di perangkat Anda tanpa akun berbayar atau unggahan
-    server daring.
+    Anda bisa mencoba Meja Sunting di beranda tanpa akun. Untuk mengirim
+    kisah tentang kehidupan di Indonesia, buka Editor dan masuk dengan Google.
   </p>
 
-  <h2>1. Ruang lingkup pratinjau</h2>
+  <h2>1. Mengirim kisah</h2>
   <p>
-    Novelled. menyediakan pratinjau interaktif ruang menulis, peninjauan catatan
-    penyunting, serta pendaftaran minat akses awal. Fitur penuh seperti
-    sinkronisasi awan, riwayat versi jarak jauh, dan halaman terbitan publik
-    masih berada dalam tahap penyiapan.
+    Anda bisa mengirim satu kisah setiap tujuh hari. Jeda ini dimulai saat kiriman
+    berhasil dan tetap berlaku jika pengelola menarik atau menghapus kisah.
+    Editor dan Profil menampilkan waktu pengiriman berikutnya dalam WIB.
+  </p>
+  <p>
+    Setelah Anda mengonfirmasi pengiriman, Google Gemini memproses judul dan isi
+    untuk memilih topik dan membuat ringkasan. Hasilnya bisa keliru.
+    Siapa pun dengan tautan baca bisa melihat kisah, nama pena, topik, dan ringkasan.
+    Periksa kembali naskah dan hindari mencantumkan data pribadi.
   </p>
 
   <h2>2. Hak penuh atas naskah Anda</h2>
@@ -37,7 +40,8 @@ import Layout from "../layouts/Layout.astro";
 
   <h2>3. Penyimpanan lokal dan risiko kehilangan data</h2>
   <p>
-    Perubahan draf pada Meja Sunting dan data minat akses awal disimpan di
+    Editor menyimpan draf di tab tempat Anda menulis hingga kisah terkirim
+    atau tab ditutup. Perubahan contoh pada Meja Sunting dan data minat akses awal disimpan di
     penyimpanan lokal peramban (<code>localStorage</code>) perangkat yang sedang
     Anda pakai. Jika Anda membersihkan data situs, membuka mode penyamaran, atau
     berpindah perangkat, catatan tersebut tidak ikut terbawa. Jangan jadikan
@@ -52,11 +56,11 @@ import Layout from "../layouts/Layout.astro";
     atau menyamar sebagai pengelola Novelled.
   </p>
 
-  <h2>5. Pembaruan ketentuan</h2>
+  <h2>5. Moderasi kisah</h2>
   <p>
-    Ketika akun pengguna dan layanan sinkronisasi daring mulai dibuka, ketentuan
-    ini akan diperbarui untuk merinci hak cipta terbitan, pengelolaan akun, dan
-    mekanisme penghapusan data di server. Penjelasan mengenai data lokal dapat
+    Admin, owner, dan moderator bisa menarik, memulihkan, atau menghapus
+    kiriman. Kisah yang dihapus tidak bisa dipulihkan. Poin penulis tetap
+    tercatat. Penjelasan mengenai penyimpanan data dapat
     Anda baca di halaman <a href="/privasi">Kebijakan Privasi</a>.
   </p>
 

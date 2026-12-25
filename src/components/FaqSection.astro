@@ -1,34 +1,38 @@
 ---
+import { MAX_WORDS, MIN_PARAGRAPHS, MAX_PARAGRAPHS, POINTS } from '../lib/story';
+
 const faqItems = [
   {
-    question:
-      'Apa bedanya Novelled. dengan pengolah kata atau aplikasi catatan biasa?',
-    answer:
-      'Novelled. dirancang khusus untuk alur kerja menulis, menyunting, dan menerbitkan artikel panjang. Penulis bekerja di lembar naskah yang tenang dengan lebar baca yang nyaman, sementara penyunting memberi sorotan kuning dan catatan langsung di tepi halaman tanpa mengacaukan isi naskah utama.',
+    question: 'Kisah seperti apa yang bisa saya kirim?',
+    answer: `Ceritakan pengalaman sehari-hari di Indonesia dalam ${MIN_PARAGRAPHS} sampai ${MAX_PARAGRAPHS} paragraf, maksimal ${MAX_WORDS} kata. Anda bisa mulai dari satu kejadian yang masih Anda ingat, misalnya obrolan di angkot saat pulang sekolah.`,
   },
   {
-    question:
-      'Bagaimana jika koneksi internet terputus saat saya sedang menulis?',
-    answer:
-      'Setiap ketikan disimpan otomatis secara lokal di peramban perangkat Anda segera setelah Anda berhenti mengetik, disertai penanda status simpan yang jelas. Saat koneksi kembali terhubung, perubahan naskah disinkronkan tanpa menghilangkan tulisan yang sudah dibuat saat luring.',
+    question: 'Apakah nama Google saya akan terlihat oleh pembaca?',
+    answer: 'Pembaca hanya melihat nama pena yang Novelled. buat saat Anda pertama kali masuk dengan Google. Gunakan akun Google yang sama untuk membuka kembali profil dan riwayat kisah.',
   },
   {
-    question:
-      'Apa yang terjadi bila penulis dan penyunting mengubah draf yang sama?',
-    answer:
-      'Novelled. tidak pernah menimpa perubahan secara diam-diam. Bila dua orang menyunting bagian draf yang sama, kedua versi ditampilkan agar Anda dapat memilih mana yang dipertahankan. Setiap pemulihan dari riwayat versi juga menyimpan salinan baru sehingga suntingan sebelumnya tetap aman.',
+    question: 'Di mana saya bisa melanjutkan draf?',
+    answer: 'Buka kembali Editor di tab yang sama. Editor menyimpan draf sementara di tab itu selama penyimpanan peramban aktif. Salin tulisan Anda sebelum menutup tab atau berpindah perangkat. Contoh di Meja Sunting beranda terpisah dari draf Anda.',
   },
   {
-    question:
-      'Apakah format tulisan dari Word atau Google Docs tetap berantakan saat ditempel?',
-    answer:
-      'Tidak. Saat Anda menempelkan tulisan dari Word atau Google Docs, Novelled. membersihkan gaya tempelan yang berlebih dan menormalkan struktur HTML menjadi blok tulisan yang rapi seperti paragraf, subjudul, daftar, kutipan, kode, pembatas, dan tabel.',
+    question: 'Kapan saya bisa mengirim kisah berikutnya?',
+    answer: 'Setiap akun bisa mengirim satu kisah setiap tujuh hari. Waktu dihitung sejak kiriman terakhir berhasil, termasuk jika pengelola kemudian menarik atau menghapusnya. Lihat tanggal dan jam berikutnya di Editor atau Profil. Anda tetap bisa menulis draf selama menunggu.',
   },
   {
-    question:
-      'Apakah pembaca perlu masuk atau memasang aplikasi khusus untuk membaca tulisan yang terbit?',
-    answer:
-      'Tidak perlu. Tulisan yang sudah terbit disajikan sebagai halaman web HTML statis yang ringan dan dapat dibuka langsung dari peramban ponsel maupun komputer. Pembaca langsung melihat judul, nama penulis, tanggal terbit, perkiraan waktu baca, dan isi tulisan tanpa keharusan masuk akun.',
+    question: 'Bagaimana topik dan ringkasan dibuat?',
+    answer: 'Saat Anda mengonfirmasi pengiriman, Google Gemini membaca judul dan isi untuk memilih satu topik dan merangkum kisah dalam satu kalimat. Hasilnya muncul di profil dan halaman baca. Ringkasan bisa keliru. Jika proses ini gagal, Anda bisa mencoba lagi tanpa menunggu tujuh hari.',
+  },
+  {
+    question: 'Kapan saya mendapat poin dan peran Penulis?',
+    answer: `Setelah Anda masuk dan berhasil mengirim kisah pertama, profil Anda menampilkan peran Penulis. Setiap kiriman memberi Anda ${POINTS} poin. Poin tetap tercatat jika pengelola menarik atau menghapus kisah.`,
+  },
+  {
+    question: 'Siapa yang bisa membaca kisah saya?',
+    answer: 'Siapa pun yang memiliki tautan bisa membaca kisah, nama pena, topik, dan ringkasan Anda. Server mengenkripsi judul, isi, topik, dan ringkasan sebelum menyimpannya di database. Hindari mencantumkan alamat, nomor telepon, atau identitas pribadi orang lain.',
+  },
+  {
+    question: 'Apa bedanya kisah yang ditarik dan dihapus?',
+    answer: 'Admin, owner, dan moderator bisa menarik kisah agar tautan pembaca berhenti berfungsi. Penulis masih bisa membacanya di profil, dan pengelola bisa memulihkannya. Jika pengelola menghapus kisah, judul, isi, topik, dan ringkasan hilang secara permanen.',
   },
 ];
 ---
@@ -41,7 +45,7 @@ const faqItems = [
           Pertanyaan yang sering diajukan
         </h2>
         <p class="faq-lead">
-          Penjelasan singkat mengenai ruang tulis, penyimpanan luring, penyuntingan bersama, dan halaman baca Novelled.
+          Cara melanjutkan draf, mengirim kisah, dan melihat poin di profil Anda.
         </p>
       </header>
 
@@ -165,6 +169,11 @@ const faqItems = [
 
   .faq-summary:hover {
     color: var(--accent);
+    text-decoration: underline;
+  }
+
+  .faq-summary:active {
+    background: var(--bg);
   }
 
   .faq-summary:focus-visible {

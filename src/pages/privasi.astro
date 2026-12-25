@@ -4,25 +4,27 @@ import Layout from "../layouts/Layout.astro";
 
 <Layout
   title="Kebijakan Privasi | Novelled."
-  description="Penjelasan jujur mengenai penyimpanan lokal peramban untuk draf pratinjau, preferensi tema, dan daftar tunggu akses awal Novelled."
+  description="Cara Novelled. menyimpan data akun, draf, dan kisah yang Anda kirim."
   docPage="privasi"
 >
   <h1>Kebijakan Privasi</h1>
   <p class="doc-meta">
-    Status layanan: penyimpanan lokal di perangkat Anda, tanpa server daring.
+    Draf tersimpan di peramban. Kisah yang Anda kirim tersimpan di server.
   </p>
 
   <p>
-    Kebijakan ini menjelaskan secara ringkas data apa saja yang disentuh saat
-    Anda membuka situs pratinjau Novelled. dan di mana data tersebut berada saat
-    ini.
+    Anda bisa menulis tanpa akun. Saat Anda mengirim kisah, siapa pun dengan
+    tautan baca bisa melihat nama pena, tanggal terbit, judul, isi, topik, dan ringkasan kisah.
   </p>
 
   <h2>1. Data yang tersimpan di peramban Anda</h2>
   <p>
-    Situs pratinjau ini hanya menyimpan data pada <code>localStorage</code>
-    peramban Anda sendiri agar hasil uji coba tidak langsung hilang saat
-    halaman dimuat ulang:
+    Editor menyimpan salinan draf sementara di <code>sessionStorage</code> selama
+    tab terbuka. Enkripsi database tidak mencakup draf di peramban. Editor
+    menghapus draf itu setelah Anda berhasil mengirim kisah.
+  </p>
+  <p>
+    Beranda menyimpan data berikut di <code>localStorage</code> pada perangkat Anda.
   </p>
   <ul>
     <li>
@@ -40,19 +42,34 @@ import Layout from "../layouts/Layout.astro";
     </li>
   </ul>
 
-  <h2>2. Tidak ada pengiriman ke server atau pelacak pihak ketiga</h2>
+  <h2>2. Akun dan kiriman di server</h2>
   <p>
-    Pada versi pratinjau statis ini, isian formulir akses awal dan suntingan
-    naskah belum dikirim ke basis data eksternal. Novelled. juga menyajikan
-    berkas huruf langsung dari peladen situs sendiri tanpa meminta font dari
-    pihak ketiga, dan tidak memasang kuki iklan maupun skrip pelacakan lintas
-    situs.
+    Anda masuk melalui Google. Saat pertama kali masuk, Novelled. membuat
+    nama pena dan menyimpan pengenal akun Google, nama pena, dan peran Anda
+    di PostgreSQL. Novelled. tidak meminta kata sandi atau alamat email
+    Google Anda.
+  </p>
+  <p>
+    Kuki di peramban dan data sesi di Upstash Redis menjaga Anda tetap
+    masuk hingga tujuh hari atau sampai Anda keluar. Data sementara untuk
+    memverifikasi proses masuk berlaku paling lama sepuluh menit.
+  </p>
+  <p>
+    Ketika Anda menekan <strong>Kirim sekarang</strong>, server mengirim judul dan isi kisah
+    sebagai teks ke Google Gemini untuk menentukan topik dan membuat ringkasan.
+    Server tidak menyertakan nama pena atau pengenal akun dalam permintaan ini.
+    Hindari menulis data pribadi dalam naskah. Draf yang masih Anda sunting di tab tidak dikirim ke Gemini.
+  </p>
+  <p>
+    Server mengenkripsi judul, isi, topik, dan ringkasan sebelum menyimpannya di
+    database. Server membuka kembali data itu untuk halaman baca, profil Anda,
+    dan moderasi. Nomor kiriman, pengenal akun, waktu kiriman, jadwal pengiriman
+    berikutnya, dan status kiriman tersimpan terpisah dalam bentuk yang bisa dibaca.
   </p>
 
-  <h2>3. Kendali penuh atas data lokal Anda</h2>
+  <h2>3. Mengelola data di peramban</h2>
   <p>
-    Anda dapat mengubah atau menghapus seluruh data lokal kapan saja langsung
-    dari antarmuka halaman ini maupun dari pengaturan peramban Anda:
+    Membersihkan data situs di peramban tidak menghapus akun atau kiriman di server.
   </p>
   <ul>
     <li>
@@ -70,11 +87,12 @@ import Layout from "../layouts/Layout.astro";
     </li>
   </ul>
 
-  <h2>4. Rencana saat layanan daring dibuka</h2>
+  <h2>4. Penarikan dan penghapusan kisah</h2>
   <p>
-    Saat pendaftaran akses awal terhubung ke server produksi nanti, kami akan
-    meminta persetujuan yang jelas di formulir sebelum mengirimkan alamat posel
-    Anda, dan memperbarui halaman ini beserta{" "}
+    Admin, owner, dan moderator bisa menarik kisah dari halaman baca.
+    Penulis dan pengelola masih bisa melihatnya. Saat pengelola menghapus
+    kisah, server menghapus judul, isi, topik, dan ringkasan dari database situs.
+    Catatan kiriman tetap tersimpan untuk menghitung poin dan batas mingguan. Baca juga{" "}
     <a href="/ketentuan">Ketentuan Layanan</a>.
   </p>
 

@@ -1,5 +1,12 @@
 ---
-const navigationLinks = [
+interface Props { workspace?: boolean }
+const { workspace } = Astro.props;
+const navigationLinks = workspace ? [
+  { label: 'Beranda', href: '/' },
+  { label: 'Editor', href: '/editor' },
+  { label: 'Profil', href: '/profile' },
+  { label: 'Tanya Jawab', href: '#tanya-jawab' },
+] : [
   { label: 'Tentang', href: '#tentang' },
   { label: 'Meja Sunting', href: '#meja-sunting' },
   { label: 'Kemampuan', href: '#fitur' },
@@ -18,7 +25,7 @@ const infoLinks = [
   <div class="footer-container">
     <div class="footer-layout">
       <div class="footer-colophon">
-        <a href="#beranda" class="footer-wordmark">Novelled.</a>
+        <a href={workspace ? '/' : '#beranda'} class="footer-wordmark">Novelled.</a>
         <p class="footer-tagline">Ceritamu seharga novel.</p>
         <p class="footer-note">
           Dibangun di atas meja sunting yang tenang untuk penulis dan penyunting berbahasa Indonesia.

@@ -1,0 +1,47 @@
+---
+import Workspace from "../../layouts/Workspace.astro";
+import StoryBody from "../../components/StoryBody.astro";
+import { published } from "../../lib/server/stories";
+import { counts } from "../../lib/story";
+
+export const prerender = false;
+Astro.response.headers.set("Cache-Control", "private, no-store");
+Astro.response.headers.set("X-Robots-Tag", "noindex");
+Astro.response.headers.set("Referrer-Policy", "no-referrer");
+let item = null;
+try {
+  item = await published(Astro.params.id!);
+  if (!item) Astro.response.status = 404;
+} catch {
+  Astro.response.status = 503;
+}
+---
+
+<Workspace title={item?.story.title ?? "Kisah"} user={null} error={Astro.response.status === 503}>
+  {item ? (
+    <article class="paper">
+      <h1>{item.story.title}</h1>
+      <p class="muted">
+        Oleh {item.name} · {item.info && `${item.info.topic} · `}{new Date(item.created).toLocaleDateString("id-ID", { dateStyle: "long", timeZone: "Asia/Jakarta" })} · {counts(item.story.paragraphs).words} kata
+      </p>
+      {item.info && <div class="abstract">
+        <h2>Ringkasan Gemini</h2>
+        <p>{item.info.description}</p>
+      </div>}
+      <StoryBody story={item.story} />
+    </article>
+  ) : (
+    <section class="paper compact">
+      <h1>Kisah tidak tersedia</h1>
+      <p>Periksa tautannya. Pengelola mungkin sudah menarik atau menghapus kisah ini.</p>
+      <a class="link" href="/">Kembali ke beranda</a>
+    </section>
+  )}
+</Workspace>
+
+<style>
+  article { max-width: 48rem; margin-inline: auto; }
+  article .muted { margin-block: 0.75rem 2rem; }
+  .abstract { border-bottom: 1px solid var(--border); padding-bottom: 1.5rem; margin-bottom: 1.5rem; }
+  article .abstract h2 { font: 600 var(--text-sm) var(--font-sans); color: var(--muted); margin-bottom: 0.375rem; }
+</style>

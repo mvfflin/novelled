@@ -1,0 +1,246 @@
+---
+import Workspace from "../layouts/Workspace.astro";
+import AccountForm from "../components/AccountForm.astro";
+import { viewer } from "../lib/server/auth";
+import { formatSubmissionTime } from "../lib/server/stories";
+import { MAX_TITLE, MAX_WORDS, MIN_PARAGRAPHS, MAX_PARAGRAPHS, POINTS } from "../lib/story";
+
+export const prerender = false;
+Astro.response.headers.set("Cache-Control", "private, no-store");
+let user = null;
+try {
+  user = await viewer(Astro.cookies);
+} catch {
+  Astro.response.status = 503;
+}
+---
+
+<Workspace title="Editor" user={user} error={Astro.response.status === 503}>
+  <section id="writing" data-author={user?.id} data-name={user?.name} data-auth={Astro.url.searchParams.get("auth")}>
+    <header class="row split">
+      <div>
+        <h1>Tulis kisah</h1>
+        <p class="muted" id="saved" role="status">Draf baru</p>
+      </div>
+      <div class="row actions">
+        <button class="action" id="preview" aria-pressed="false" disabled>Pratinjau</button>
+        <button class="action primary" id="publish" disabled>Kirim kisah</button>
+      </div>
+    </header>
+    {user?.nextSubmission && (
+      <p id="next-submission" role="status">
+        Anda bisa mengirim lagi pada <time datetime={user.nextSubmission.toISOString()}>{formatSubmissionTime(user.nextSubmission)}</time>.
+        Anda tetap bisa menulis draf di tab ini.
+      </p>
+    )}
+    <noscript>Aktifkan JavaScript untuk menulis dan mengirim kisah.</noscript>
+    <p class="error" id="invalid" role="alert"></p>
+    <div class="desk">
+      <div class="paper manuscript">
+        <div class="tools row" role="group" aria-label="Alat penyuntingan">
+          <button data-command="undo" title="Urungkan (Ctrl+Z)" aria-label="Urungkan" disabled>
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 6 6v2"/></svg>
+          </button>
+          <button data-command="redo" title="Ulangi (Ctrl+Shift+Z)" aria-label="Ulangi" disabled>
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m15 5 5 5-5 5m5-5H10a6 6 0 0 0-6 6v2"/></svg>
+          </button>
+          <span class="separator" aria-hidden="true"></span>
+          <button data-command="bold" aria-label="Tebal" title="Tebal (Ctrl+B)" aria-pressed="false"><b>B</b></button>
+          <button data-command="italic" aria-label="Miring" title="Miring (Ctrl+I)" aria-pressed="false"><i>I</i></button>
+          <button data-command="underline" aria-label="Garis bawah" title="Garis bawah (Ctrl+U)" aria-pressed="false"><u>U</u></button>
+          <button id="focus" aria-label="Mode fokus" title="Mode fokus" aria-pressed="false">
+            <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5H13.5V6M13.5 10V13.5H10M6 13.5H2.5V10"/></svg>
+            <span>Mode fokus</span>
+          </button>
+        </div>
+        <div class="writing-area">
+          <div class="row split small muted">
+            <label for="title">Judul</label>
+            <span id="length">0 / {MAX_TITLE}</span>
+          </div>
+          <textarea id="title" rows="1" maxlength={MAX_TITLE} placeholder="Judul kisah Anda" aria-describedby="length"></textarea>
+          <div class="row split muted small byline" hidden>
+            <span id="author"></span>
+            <span id="preview-count"></span>
+          </div>
+          <div class="body">
+            <label id="body-label" for="story">Isi kisah</label>
+            <div id="text" class="prose">
+              <textarea id="story" aria-labelledby="body-label" placeholder="Ceritakan satu momen yang masih Anda ingat…"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="row split metrics muted small">
+          <span id="word-count">0 / {MAX_WORDS} kata</span>
+          <span id="paragraph-count">0 paragraf</span>
+        </div>
+      </div>
+      <aside aria-label="Panduan menulis">
+        <div>
+          <h2>Kehidupan di Indonesia</h2>
+          <p>Mulai dari satu kejadian yang masih Anda ingat. Siapa yang ada di sana? Apa yang berubah setelahnya?</p>
+        </div>
+        <div>
+          <h3>Panjang kisah</h3>
+          <p id="limits">Usahakan tiga paragraf. Anda bisa mengirim {MIN_PARAGRAPHS} sampai {MAX_PARAGRAPHS} paragraf dengan total maksimal {MAX_WORDS} kata.</p>
+          <progress id="progress" value="0" max={MAX_WORDS} aria-label="Jumlah kata"></progress>
+          <p class="small" id="remaining">{MAX_WORDS} kata tersisa</p>
+        </div>
+        <div>
+          <h3>Satu kisah setiap tujuh hari</h3>
+          <p>Kiriman pertama memberi Anda peran <strong>Penulis</strong>. Setiap kisah bernilai <strong>{POINTS} poin</strong>.</p>
+          <p>Gemini memilih topik dan menulis ringkasan singkat setelah Anda mengonfirmasi pengiriman.</p>
+        </div>
+      </aside>
+    </div>
+    <dialog id="submission" aria-labelledby="decision">
+      <h2 id="decision">Kirim kisah ini?</h2>
+      <p>Siapa pun dengan tautan bisa membaca kisah ini dengan nama pena <strong id="username"></strong>.</p>
+      <p>Judul dan isi akan dikirim ke Google Gemini untuk menentukan topik dan membuat ringkasan yang tampil bersama kisah Anda.</p>
+      <p>Anda bisa mengirim kisah berikutnya tujuh hari setelah kiriman ini berhasil.</p>
+      <p class="muted small" id="sending" role="status"></p>
+      <p class="error" role="alert"></p>
+      <div class="row split">
+        <button class="action" id="cancel">Batal</button>
+        <button class="action primary" id="confirm">Kirim sekarang</button>
+      </div>
+    </dialog>
+    {!user && <dialog id="access" aria-labelledby="account-heading">
+      <AccountForm inEditor />
+      <button class="link" id="close-access">Kembali menulis</button>
+    </dialog>}
+  </section>
+</Workspace>
+
+<script>
+  import { prepareEditor } from "../scripts/prepare-editor";
+  const root = document.querySelector<HTMLElement>("#writing");
+  if (root) prepareEditor(root);
+</script>
+
+<style>
+  header { margin-bottom: 1.5rem; }
+  #next-submission { margin-bottom: 1.5rem; }
+  #next-submission time { font-weight: 600; }
+  #writing[data-fullscreen] #next-submission { display: none; }
+  #saved { margin-top: 0.25rem; font-size: var(--text-sm); }
+  .actions { flex: 1 0 100%; }
+  .actions button { flex: 1; }
+  .desk { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.75rem; align-items: start; }
+  .desk .manuscript { padding: 0; }
+  .desk .tools {
+    padding: 0.375rem clamp(0.25rem, 1.5vw, 1rem);
+    gap: 0.15rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .tools button {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font: 500 1.25rem/1 var(--font-serif);
+    border-radius: var(--radius-control);
+  }
+  .tools button:disabled { background: transparent; }
+  .tools button:enabled:hover { background: var(--bg); }
+  .tools button:enabled:active, .tools button[aria-pressed="true"] {
+    background: var(--bg);
+    box-shadow: inset 0 -2px var(--accent);
+    color: var(--accent);
+  }
+  .tools svg { stroke: currentColor; stroke-width: 1.7; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .separator { display: none; height: 1.5rem; width: 1px; background: var(--border); }
+  #focus { margin-left: auto; gap: 0.5rem; padding: 0.5rem; font: 500 var(--text-sm) var(--font-sans); }
+  #focus span { display: none; }
+  .writing-area { padding: clamp(1.5rem,3vw,2.5rem) var(--inset); }
+  .writing-area label { color: var(--muted); font-size: var(--text-sm); font-weight: 600; }
+  #title {
+    display: block;
+    margin-block: 0.5rem 1rem;
+    resize: none;
+    width: 100%;
+    min-height: 44px;
+    font: 650 var(--text-2xl)/1.25 var(--font-serif);
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+  }
+  #title::placeholder { color: var(--muted); opacity: 1; }
+  .body { border-top: 1px solid var(--border); padding-top: 1rem; }
+  #text { margin: 0.75rem 0 0; }
+  #text textarea {
+    display: block;
+    width: 100%;
+    min-height: clamp(12rem, 32dvh, 22rem);
+    font: inherit;
+    resize: none;
+  }
+  #text textarea::placeholder { color: var(--muted); opacity: 1; }
+  #text :global(.ProseMirror) { min-height: clamp(12rem, 32dvh, 22rem); }
+  #text :global(.ProseMirror:focus) { outline: 2px solid var(--accent); outline-offset: 0.5rem; }
+  #text :global(.ProseMirror[data-empty="true"]::before) {
+    position: absolute;
+    content: "Ceritakan satu momen yang masih Anda ingat…";
+    pointer-events: none;
+    color: var(--muted);
+  }
+  .metrics { padding: 0.875rem var(--inset); border-top: 1px solid var(--border); }
+  aside { display: grid; gap: 1.25rem; color: var(--muted); }
+  aside > div + div { border-top: 1px solid var(--border); padding-top: 1.25rem; }
+  aside h2 { font-size: var(--text-lg); }
+  aside h3 { font: 650 1rem var(--font-sans); }
+  aside p { margin-top: 0.5rem; }
+  aside strong { color: var(--text); font-weight: 600; }
+  progress {
+    display: block;
+    margin-top: 1rem;
+    width: 100%;
+    height: 0.375rem;
+    appearance: none;
+    border: 0;
+    background: var(--border);
+  }
+  progress::-webkit-progress-bar { background: var(--border); }
+  progress::-webkit-progress-value { background: var(--accent); }
+  progress::-moz-progress-bar { background: var(--accent); }
+  #close-access { margin-top: 1rem; }
+  #writing.previewing .desk { grid-template-columns: minmax(0, 1fr); max-width: 48rem; margin-inline: auto; }
+  #writing:is([data-fullscreen], .previewing) aside,
+  #writing.previewing :is(.tools, .metrics, label, #length) { display: none; }
+  #writing.previewing .body { margin-top: 1.5rem; }
+  #writing.previewing #title { color: var(--text); cursor: default; }
+  #writing[data-fullscreen] header { display: none; }
+  #writing[data-fullscreen] .metrics { padding: 0.625rem 1rem; }
+  #writing[data-fullscreen] .metrics :global(#saved) { margin: 0; }
+  #writing[data-fullscreen] :is(.desk, .manuscript, .writing-area, .body, #text) {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    flex: 1;
+    width: 100%;
+    max-width: 100%;
+  }
+  #writing[data-fullscreen] .manuscript { border: 0; }
+  #writing[data-fullscreen] .tools { position: sticky; top: 0; z-index: 2; background: var(--surface); }
+  #writing[data-fullscreen] .writing-area { padding-inline: max(1rem, (100% - 46rem) / 2); }
+  #writing[data-fullscreen] #text :global(.ProseMirror) { flex: 1; }
+  #writing[data-fullscreen] #focus { color: var(--accent); }
+  @media (min-width: 21rem) {
+    .separator { display: block; }
+  }
+  @media (min-width: 32rem) {
+    .actions { flex: 0 1 auto; }
+    .actions button { flex: auto; }
+    #focus span { display: inline; }
+    .separator { margin-inline: 0.5rem; }
+  }
+  @media (min-width: 45rem) and (max-width: 63.99rem) {
+    aside { grid-template-columns: 1fr 1fr; }
+    aside > div + div { border: none; padding: 0; }
+    aside > div:nth-child(2) { grid-row: span 2; }
+  }
+  @media (min-width: 64rem) {
+    .desk { grid-template-columns: minmax(0, 1fr) 17rem; gap: clamp(2rem, 4vw, 3rem); }
+    aside { padding-top: 0.75rem; }
+  }
+</style>

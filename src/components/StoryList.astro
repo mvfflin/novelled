@@ -1,0 +1,130 @@
+---
+import type { list } from "../lib/server/stories";
+
+interface Props {
+  data: Awaited<ReturnType<typeof list>>;
+  page: number;
+  moderation?: boolean;
+}
+const { data, page, moderation } = Astro.props;
+const date = new Intl.DateTimeFormat("id-ID", { dateStyle: "long", timeZone: "Asia/Jakarta" });
+---
+
+<section class="paper">
+  <div class="row split">
+    <h2>{moderation ? "Kiriman terbaru" : "Kisah saya"}</h2>
+    {!moderation && <a href="/editor" class="action primary">Tulis kisah</a>}
+  </div>
+  {!data.items.length && (
+    <p class="empty muted">{page > 1 ? "Tidak ada kiriman di halaman ini." : moderation
+      ? "Belum ada kisah untuk ditinjau. Kiriman baru akan muncul di sini."
+      : "Belum ada kisah di sini. Setelah Anda mengirim kisah, buka judulnya untuk membaca kembali."}</p>
+  )}
+  {data.items.map(({ id, name, title, words, state, created, info }) => (
+    <details class="entry" data-story={id}>
+      <summary>
+        <span>
+          <strong>{title}</strong>
+          <span class="muted small">{moderation && `${name} · `}{info && `${info.topic} · `}{date.format(created)} · {words} kata</span>
+          {info && <span class="abstract"><span class="small muted">Ringkasan Gemini</span> {info.description}</span>}
+        </span>
+        <span class:list={["state", { withdrawn: state === "hidden" }]}>{state === "published" ? "Terbit" : "Ditarik"}</span>
+      </summary>
+      <div class="prose" data-text></div>
+      <p class="muted" role="status">Memuat kisah…</p>
+      <button class="link" data-retry hidden>Coba lagi</button>
+      <div class="row controls">
+        {state === "published" && <a class="link" href={`/kisah/${id}`}>Buka halaman baca</a>}
+        {moderation && (
+          <div class="row" data-id={id}>
+            {state === "published" ?
+              <button class="action" data-moderate="hide">Tarik kisah</button> :
+              <button class="action" data-moderate="restore">Pulihkan</button>}
+            <button class="action danger" data-moderate="delete">Hapus</button>
+          </div>
+        )}
+      </div>
+    </details>
+  ))}
+  {(page > 1 || data.more) && (
+    <nav class="row split pages" aria-label="Halaman kisah">
+      {page > 1 && <a class="link" href={`?page=${page - 1}`}>Sebelumnya</a>}
+      <span>Halaman {page}</span>
+      {data.more && <a class="link" href={`?page=${page + 1}`}>Berikutnya</a>}
+    </nav>
+  )}
+</section>
+
+<script>
+  import type { Story } from "../lib/story";
+  for (const item of document.querySelectorAll<HTMLDetailsElement>("details[data-story]")) {
+    const text = item.querySelector<HTMLElement>("[data-text]")!;
+    const status = item.querySelector<HTMLElement>("[role=status]")!;
+    const retry = item.querySelector<HTMLButtonElement>("[data-retry]")!;
+    let loading = false;
+    async function load() {
+      if (!item.open || loading || text.childElementCount) return;
+      loading = true;
+      status.textContent = "Memuat kisah…";
+      retry.hidden = true;
+      try {
+        const response = await fetch("/api/stories/" + item.dataset.story, { signal: AbortSignal.timeout(12000) });
+        const result = await response.json();
+        if (!response.ok) {
+          status.textContent = result.error;
+          retry.hidden = false;
+          return;
+        }
+        const lines: Story["paragraphs"] = result.paragraphs;
+        text.replaceChildren(...lines.map(line => {
+          const p = document.createElement("p");
+          for (const run of line) {
+            const span = document.createElement("span");
+            span.textContent = run.text;
+            if (run.bold) span.classList.add("strong");
+            if (run.italic) span.classList.add("emphasis");
+            if (run.underline) span.classList.add("underlined");
+            p.append(span);
+          }
+          return p;
+        }));
+        status.hidden = true;
+      } catch {
+        status.textContent = "Periksa koneksi Anda lalu coba lagi.";
+        retry.hidden = false;
+      } finally {
+        loading = false;
+      }
+    }
+    item.ontoggle = load;
+    retry.onclick = load;
+  }
+</script>
+
+<style>
+  .entry, .empty, .pages { margin-top: 1.25rem; border-top: 1px solid var(--border); padding-top: 1.25rem; }
+  summary {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 48px;
+    list-style: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; font-size: 1.5rem; grid-column: 2; grid-row: 1; }
+  [open] summary::after { content: "−"; }
+  strong { display: block; font: 600 var(--text-lg)/1.3 var(--font-serif); margin-bottom: 0.25rem; }
+  summary:hover strong { text-decoration: underline; }
+  summary:active { background: var(--bg); }
+  .abstract { display: block; margin-top: 0.625rem; }
+  .abstract .small { display: block; }
+  .state { font-size: var(--text-sm); font-weight: 600; color: var(--success); }
+  .withdrawn { color: var(--danger); }
+  .entry[open] summary { margin-bottom: 1.5rem; }
+  .controls { justify-content: space-between; margin-top: 1.5rem; }
+  @media (min-width: 34rem) {
+    summary { grid-template-columns: 1fr auto 1.5rem; gap: 1.5rem; }
+    summary::after { grid-column: 3; }
+  }
+</style>

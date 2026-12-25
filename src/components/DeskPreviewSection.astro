@@ -375,6 +375,31 @@
     overflow: clip;
   }
 
+  #desk-frame[data-fullscreen] .desk-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  #desk-frame[data-fullscreen] .desk-workspace {
+    display: flex;
+    flex: 1;
+  }
+  #desk-frame[data-fullscreen] :is(.desk-center, .desk-editor-stage, .desk-sheet) {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+  }
+  #desk-frame[data-fullscreen] .desk-sheet-meta { display: none; }
+  #desk-frame[data-fullscreen] .desk-sheet-body {
+    flex: 1;
+    padding-inline: max(1rem, (100% - 68ch) / 2);
+  }
+
   .desk-topbar {
     display: flex;
     flex-wrap: wrap;
@@ -1164,6 +1189,7 @@
 </style>
 
 <script>
+  import { bindFocus } from "../scripts/focus";
   const STORAGE_KEY = 'novelled-desk-preview-v1';
   const DEFAULT_TITLE = 'Malam di Pelabuhan Tua';
 
@@ -1385,13 +1411,13 @@
       return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     }
 
-    function setSaveStatus(statusKey: 'saved' | 'saving' | 'offline', text: string): void {
+    const setSaveStatus = (statusKey: 'saved' | 'saving' | 'offline', text: string): void => {
       saveBadge.setAttribute('data-save-state', statusKey);
       if (lastSaveAnnouncement !== text) {
         saveStatus.textContent = text;
         lastSaveAnnouncement = text;
       }
-    }
+    };
 
     function getSavedText(): string {
       return navigator.onLine ? 'Tersimpan di perangkat ini' : 'Luring. Tersimpan di perangkat ini';
@@ -1401,7 +1427,7 @@
       return navigator.onLine ? 'saved' : 'offline';
     }
 
-    function persistNow(): void {
+    const persistNow = (): void => {
       if (saveTimer !== undefined) {
         window.clearTimeout(saveTimer);
         saveTimer = undefined;
@@ -1414,9 +1440,9 @@
         // Ignore storage quota errors in restricted browsing contexts.
       }
       setSaveStatus(getSavedStateKey(), getSavedText());
-    }
+    };
 
-    function scheduleAutosave(): void {
+    const scheduleAutosave = (): void => {
       setSaveStatus('saving', 'Menyimpan...');
       if (saveTimer !== undefined) {
         window.clearTimeout(saveTimer);
@@ -1424,7 +1450,7 @@
       saveTimer = window.setTimeout(() => {
         persistNow();
       }, 600);
-    }
+    };
 
     function countWords(text: string): number {
       const trimmed = text.trim();
@@ -1432,7 +1458,7 @@
       return trimmed.split(/\s+/).length;
     }
 
-    function updateWordCountAndReader(): void {
+    const updateWordCountAndReader = (): void => {
       const words = countWords(editor.innerText || '');
       const minutes = Math.max(1, Math.ceil(words / 200));
       wordCountEl.textContent = `${words} kata`;
@@ -1442,9 +1468,9 @@
       if (readerMode) {
         readerBody.innerHTML = sanitizeHtmlString(editor.innerHTML, false);
       }
-    }
+    };
 
-    function rebuildOutline(): void {
+    const rebuildOutline = (): void => {
       const headings = Array.from(editor.querySelectorAll('h3'));
       outlineList.innerHTML = '';
       if (headings.length === 0) {
@@ -1485,9 +1511,9 @@
         li.appendChild(btn);
         outlineList.appendChild(li);
       });
-    }
+    };
 
-    function highlightPassage(commentId: string, quoteText: string): void {
+    const highlightPassage = (commentId: string, quoteText: string): void => {
       if (!desktopMedia.matches) {
         closeDrawers(false);
       }
@@ -1518,9 +1544,9 @@
           window.setTimeout(() => match.classList.remove('desk-heading-flash'), 950);
         }
       }
-    }
+    };
 
-    function syncMarksWithComments(): void {
+    const syncMarksWithComments = (): void => {
       const resolvedIds = new Set(state.comments.filter((c) => c.resolved).map((c) => c.id));
       const marks = Array.from(editor.querySelectorAll('mark[data-comment-id]'));
       for (const mark of marks) {
@@ -1533,9 +1559,9 @@
           (mark as HTMLElement).style.removeProperty('text-decoration');
         }
       }
-    }
+    };
 
-    function renderComments(): void {
+    const renderComments = (): void => {
       const openComments = state.comments.filter((c) => !c.resolved);
       commentCountEl.textContent = String(openComments.length);
       commentsList.innerHTML = '';
@@ -1586,16 +1612,16 @@
         }
       }
       syncMarksWithComments();
-    }
+    };
 
-    function getActiveDrawer(): HTMLElement | null {
+    const getActiveDrawer = (): HTMLElement | null => {
       if (desktopMedia.matches) return null;
       if (outlineOpen) return outlinePanel;
       if (commentsOpen) return commentsPanel;
       return null;
-    }
+    };
 
-    function syncLayoutState(): void {
+    const syncLayoutState = (): void => {
       const isDesktop = desktopMedia.matches;
       frame.setAttribute('data-focus', focusMode ? 'true' : 'false');
       frame.setAttribute('data-mode', readerMode ? 'reader' : 'editor');
@@ -1646,9 +1672,9 @@
           commentsPanel.removeAttribute('aria-modal');
         }
       }
-    }
+    };
 
-    function closeDrawers(returnFocus = true): void {
+    const closeDrawers = (returnFocus = true): void => {
       outlineOpen = false;
       commentsOpen = false;
       syncLayoutState();
@@ -1656,9 +1682,9 @@
         lastDrawerTrigger.focus();
         lastDrawerTrigger = null;
       }
-    }
+    };
 
-    function openMobileDrawer(target: 'outline' | 'comments', trigger: HTMLButtonElement): void {
+    const openMobileDrawer = (target: 'outline' | 'comments', trigger: HTMLButtonElement): void => {
       lastDrawerTrigger = trigger;
       outlineOpen = target === 'outline';
       commentsOpen = target === 'comments';
@@ -1668,9 +1694,9 @@
       window.requestAnimationFrame(() => {
         if (!panel.hidden) closeBtn.focus();
       });
-    }
+    };
 
-    function setReaderMode(enabled: boolean): void {
+    const setReaderMode = (enabled: boolean): void => {
       readerMode = enabled;
       if (enabled) {
         focusMode = false;
@@ -1681,9 +1707,9 @@
         updateWordCountAndReader();
       }
       syncLayoutState();
-    }
+    };
 
-    function captureEditorSelection(): void {
+    const captureEditorSelection = (): void => {
       const sel = window.getSelection();
       if (!sel || sel.rangeCount === 0) return;
       const range = sel.getRangeAt(0);
@@ -1697,18 +1723,18 @@
         pendingQuoteText = '';
         selectionHint.textContent = 'Catatan umum pada naskah (blok teks di lembar untuk menautkan kutipan).';
       }
-    }
+    };
 
-    function restoreEditorSelection(): void {
+    const restoreEditorSelection = (): void => {
       editor.focus();
       if (!savedRange) return;
       const sel = window.getSelection();
       if (!sel) return;
       sel.removeAllRanges();
       sel.addRange(savedRange);
-    }
+    };
 
-    function findEnclosingBlock(node: Node | null): HTMLElement | null {
+    const findEnclosingBlock = (node: Node | null): HTMLElement | null => {
       let cur: Node | null = node;
       while (cur && cur !== editor) {
         if (cur.nodeType === Node.ELEMENT_NODE) {
@@ -1720,18 +1746,18 @@
         cur = cur.parentNode;
       }
       return null;
-    }
+    };
 
-    function applyInlineCommand(command: 'bold' | 'italic'): void {
+    const applyInlineCommand = (command: 'bold' | 'italic'): void => {
       if (readerMode) setReaderMode(false);
       restoreEditorSelection();
       document.execCommand(command, false);
       captureEditorSelection();
       updateWordCountAndReader();
       scheduleAutosave();
-    }
+    };
 
-    function toggleBlockTag(targetTag: 'H3' | 'BLOCKQUOTE'): void {
+    const toggleBlockTag = (targetTag: 'H3' | 'BLOCKQUOTE'): void => {
       if (readerMode) setReaderMode(false);
       restoreEditorSelection();
       const sel = window.getSelection();
@@ -1763,7 +1789,7 @@
       rebuildOutline();
       updateWordCountAndReader();
       scheduleAutosave();
-    }
+    };
 
     titleInput.value = state.title;
     editor.innerHTML = state.html;
@@ -1865,8 +1891,8 @@
     closeCommentsBtn.addEventListener('click', () => closeDrawers(true));
     backdrop.addEventListener('click', () => closeDrawers(true));
 
-    toggleFocusBtn.addEventListener('click', () => {
-      focusMode = !focusMode;
+    bindFocus(frame, toggleFocusBtn, active => {
+      focusMode = active;
       if (focusMode) {
         readerMode = false;
         if (!desktopMedia.matches) {
@@ -1876,7 +1902,7 @@
       }
       syncLayoutState();
       if (focusMode) {
-        editor.focus();
+        editor.focus({ preventScroll: true });
       }
     });
 

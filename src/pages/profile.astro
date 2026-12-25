@@ -1,0 +1,97 @@
+---
+import Workspace from "../layouts/Workspace.astro";
+import AccountForm from "../components/AccountForm.astro";
+import StoryList from "../components/StoryList.astro";
+import { staff, viewer } from "../lib/server/auth";
+import { formatSubmissionTime, list, submissions } from "../lib/server/stories";
+import { POINTS } from "../lib/story";
+
+export const prerender = false;
+Astro.response.headers.set("Cache-Control", "private, no-store");
+const page = Math.max(1, Math.min(1000000, Math.floor(Number(Astro.url.searchParams.get("page"))) || 1));
+let user = null;
+let total = 0;
+let data;
+try {
+  user = await viewer(Astro.cookies);
+  if (user) {
+    [total, data] = await Promise.all([submissions(user), list(user, "mine", page)]);
+  }
+} catch {
+  Astro.response.status = 503;
+}
+---
+
+<Workspace title="Profil" user={user} error={Astro.response.status === 503}>
+  {user && data ? (
+    <div class="profile">
+      <header>
+        <div class="row split">
+          <h1>{user.name}</h1>
+          <button class="link" id="logout">Keluar</button>
+        </div>
+        <p class="muted">
+          {user.role !== "member" && staff[user.role]}
+          {user.role !== "member" && total > 0 && " · "}
+          {total > 0 ? "Penulis" : user.role === "member" && "Anggota"}
+        </p>
+        <p class="error" id="logout-error" role="alert"></p>
+        <dl>
+          <div><dt>Poin</dt><dd>{total * POINTS}</dd></div>
+          <div><dt>Kisah terkirim</dt><dd>{total}</dd></div>
+        </dl>
+        <p class="muted small">{total ? `Setiap kiriman bernilai ${POINTS} poin, termasuk kisah yang ditarik atau dihapus.`
+          : `Kirim kisah pertama Anda untuk mendapat peran Penulis dan ${POINTS} poin.`}</p>
+        <p class="schedule small">
+          {user.nextSubmission ? (
+            <>Anda bisa mengirim lagi pada <time datetime={user.nextSubmission.toISOString()}>{formatSubmissionTime(user.nextSubmission)}</time>.</>
+          ) : "Anda bisa mengirim satu kisah setiap tujuh hari."}
+        </p>
+        {user.role !== "member" && <a class="link" href="/moderation">Buka moderasi</a>}
+      </header>
+      <div>
+        {data.items.some(item => item.id === Astro.url.searchParams.get("sent")) && (
+          <p class="receipt" role="status">Kisah terkirim. Anda mendapat {POINTS} poin.</p>
+        )}
+        <StoryList data={data} page={page} />
+      </div>
+    </div>
+  ) : (
+    <section class="compact paper">
+      <h1>Profil saya</h1>
+      <p class="muted">Masuk untuk melihat kisah, poin, dan peran Anda. Saat pertama masuk, Anda mendapat nama pena untuk halaman baca.</p>
+      <AccountForm />
+    </section>
+  )}
+</Workspace>
+
+<script>
+  import { send } from "../lib/client";
+  const logout = document.querySelector<HTMLButtonElement>("#logout");
+  if (logout) logout.onclick = async () => {
+    logout.disabled = true;
+    logout.textContent = "Keluar…";
+    try {
+      await send("/api/account", { action: "logout" });
+      location.replace("/profile");
+    } catch (reason) {
+      document.getElementById("logout-error")!.textContent = (reason as Error).message;
+      logout.disabled = false;
+      logout.textContent = "Keluar";
+    }
+  };
+</script>
+
+<style>
+  .profile { display: grid; align-items: start; gap: 2rem; }
+  header { min-width: 0; }
+  .receipt { margin-bottom: 1rem; font-weight: 600; }
+  .schedule { margin-top: 1rem; }
+  .schedule time { font-weight: 600; }
+  dl { display: flex; gap: 2rem; border-block: 1px solid var(--border); padding-block: 1rem; margin-block: 1rem; }
+  dt { color: var(--muted); }
+  dd { font: 650 var(--text-2xl)/1.3 var(--font-serif); }
+  @media (min-width: 56rem) {
+    .profile { grid-template-columns: 17rem minmax(0,1fr); gap: 3rem; }
+  }
+</style>

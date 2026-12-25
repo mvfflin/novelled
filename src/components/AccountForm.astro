@@ -1,0 +1,24 @@
+---
+const { inEditor = false } = Astro.props;
+const error = Astro.url.searchParams.get("auth");
+const messages: Record<string, string> = {
+  cancelled: "Anda membatalkan proses masuk.",
+  expired: "Sesi masuk sudah kedaluwarsa. Silakan masuk lagi.",
+  unavailable: "Layanan masuk belum tersedia. Coba lagi sebentar.",
+  failed: "Google belum bisa memverifikasi akun Anda. Coba masuk lagi.",
+};
+---
+<div class="google-access">
+  {inEditor && <>
+    <h2 id="account-heading">Masuk untuk mengirim kisah</h2>
+    <p class="muted">Setelah masuk dengan Google, Anda kembali ke draf ini untuk mengonfirmasi pengiriman.</p>
+  </>}
+  {error && Object.hasOwn(messages, error) && <p class="error" role="alert">{messages[error]}</p>}
+  <a id="google-login" class="action primary" href={inEditor ? "/api/auth/google?next=/editor" : "/api/auth/google"}>
+    Masuk dengan Google
+  </a>
+</div>
+
+<style>
+  .google-access { display: grid; gap: 1rem; }
+</style>

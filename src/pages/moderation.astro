@@ -1,0 +1,91 @@
+---
+import Workspace from "../layouts/Workspace.astro";
+import StoryList from "../components/StoryList.astro";
+import { canModerate, viewer } from "../lib/server/auth";
+import { list } from "../lib/server/stories";
+
+export const prerender = false;
+Astro.response.headers.set("Cache-Control", "private, no-store");
+const page = Math.max(1, Math.min(1000000, Math.floor(Number(Astro.url.searchParams.get("page"))) || 1));
+let user = null;
+let data;
+try {
+  user = await viewer(Astro.cookies);
+  if (user && canModerate(user)) data = await list(user, "moderation", page);
+  else Astro.response.status = 403;
+} catch {
+  Astro.response.status = 503;
+}
+---
+
+<Workspace title="Moderasi" user={user} error={Astro.response.status === 503}>
+  {data ? (
+    <div class="review">
+      <h1>Moderasi kisah</h1>
+      <p class="muted">Buka judul untuk memeriksa isi kisah sebelum menarik atau menghapusnya.</p>
+      <StoryList data={data} page={page} moderation />
+      <dialog id="moderate" aria-labelledby="decision">
+        <h2 id="decision"></h2>
+        <p id="consequence"></p>
+        <p class="error" role="alert"></p>
+        <div class="row split">
+          <button class="action" autofocus>Batal</button>
+          <button class="action" id="confirm"></button>
+        </div>
+      </dialog>
+    </div>
+  ) : (
+    <section class="compact paper">
+      <h1>Akses terbatas</h1>
+      <p>Hanya admin, owner, dan moderator yang bisa membuka halaman ini.</p>
+      <a class="action" href="/profile">{user ? "Kembali ke profil" : "Masuk lewat profil"}</a>
+    </section>
+  )}
+</Workspace>
+
+<script>
+  import { send } from "../lib/client";
+
+  const dialog = document.querySelector<HTMLDialogElement>("#moderate");
+  if (dialog) {
+    const cancel = dialog.querySelector("button")!;
+    const confirm = dialog.querySelector<HTMLButtonElement>("#confirm")!;
+    const error = dialog.querySelector<HTMLElement>(".error")!;
+    cancel.onclick = () => dialog.close();
+    dialog.oncancel = (event) => { if (confirm.disabled) event.preventDefault(); };
+    document.querySelectorAll<HTMLButtonElement>("[data-moderate]").forEach(button => {
+      button.onclick = () => {
+        const action = button.dataset.moderate;
+        const id = button.closest<HTMLElement>("[data-id]")!.dataset.id;
+        const title = button.closest("details")!.querySelector("strong")!.textContent;
+        const verb = action === "delete" ? "Hapus permanen" : action === "hide" ? "Tarik" : "Pulihkan";
+        dialog.querySelector("h2")!.textContent = `${verb} “${title}”?`;
+        document.getElementById("consequence")!.textContent = action === "delete"
+          ? "Judul, isi, topik, dan ringkasan akan dihapus permanen. Anda tidak bisa membatalkan tindakan ini."
+          : action === "hide" ? "Tautan pembaca akan berhenti berfungsi. Anda bisa memulihkan kisah ini nanti."
+          : "Siapa pun dengan tautan lama akan bisa membaca kisah ini lagi.";
+        error.textContent = "";
+        confirm.classList.toggle("danger", action === "delete");
+        confirm.textContent = verb;
+        confirm.onclick = async () => {
+          confirm.disabled = cancel.disabled = true;
+          confirm.textContent = "Menyimpan…";
+          try {
+            await send("/api/moderation", { id, action });
+            location.reload();
+          } catch (reason) {
+            error.textContent = (reason as Error).message;
+            confirm.disabled = cancel.disabled = false;
+            confirm.textContent = verb;
+          }
+        };
+        dialog.showModal();
+      };
+    });
+  }
+</script>
+
+<style>
+  .review { max-width: 50rem; margin-inline: auto; }
+  .review > .muted { margin-block: 0.5rem 1.5rem; }
+</style>
