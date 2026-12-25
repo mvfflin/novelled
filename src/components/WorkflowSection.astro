@@ -1,0 +1,497 @@
+---
+// 4-stage interactive editorial ledger matching DESIGN.md Section 4.
+---
+
+<section id="alur" class="workflow-section" aria-labelledby="workflow-heading">
+  <div class="workflow-shell">
+    <div class="workflow-header">
+      <h2 id="workflow-heading" class="workflow-heading">
+        Empat tahap dari catatan mentah hingga terbitan statis.
+      </h2>
+      <p class="workflow-lead">
+        Setiap tahap meja sunting membawa tugas dan alat yang berbeda. Pilih salah satu tahap untuk melihat peran yang bekerja serta keluaran nyatanya.
+      </p>
+    </div>
+
+    <div class="workflow-ledger">
+      <div
+        class="workflow-tablist"
+        role="tablist"
+        aria-label="Tahapan alur kerja penyuntingan Novelled."
+      >
+        <button
+          type="button"
+          role="tab"
+          id="alur-tab-1"
+          class="workflow-tab"
+          aria-selected="true"
+          aria-controls="alur-panel-1"
+          tabindex="0"
+        >
+          <span class="tab-step">1. Draf</span>
+          <span class="tab-role">Peran: Penulis</span>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          id="alur-tab-2"
+          class="workflow-tab"
+          aria-selected="false"
+          aria-controls="alur-panel-2"
+          tabindex="-1"
+        >
+          <span class="tab-step">2. Sunting &amp; Komentar</span>
+          <span class="tab-role">Peran: Penyunting</span>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          id="alur-tab-3"
+          class="workflow-tab"
+          aria-selected="false"
+          aria-controls="alur-panel-3"
+          tabindex="-1"
+        >
+          <span class="tab-step">3. Pratinjau Pembaca</span>
+          <span class="tab-role">Peran: Penulis &amp; Penyunting</span>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          id="alur-tab-4"
+          class="workflow-tab"
+          aria-selected="false"
+          aria-controls="alur-panel-4"
+          tabindex="-1"
+        >
+          <span class="tab-step">4. Terbit</span>
+          <span class="tab-role">Peran: Pembaca</span>
+        </button>
+      </div>
+
+      <div class="workflow-panels">
+        <div
+          role="tabpanel"
+          id="alur-panel-1"
+          class="workflow-panel"
+          aria-labelledby="alur-tab-1"
+          tabindex="0"
+        >
+          <div class="panel-head">
+            <h3 class="panel-title">1. Draf</h3>
+            <span class="panel-role-tag">Peran: Penulis</span>
+          </div>
+          <p class="panel-summary">
+            Penulis membuka lembar kertas bersih selebar maksimal 68 karakter dengan perataan kiri. Panel samping dapat disembunyikan lewat Mode Fokus agar hanya naskah dan status simpan yang tampil di layar.
+          </p>
+          <div class="panel-grid">
+            <div class="panel-block">
+              <p class="panel-block-label">Yang bekerja di meja</p>
+              <p class="panel-block-text">
+                Pintasan ketik <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>B</kbd> (tebal), <kbd>I</kbd> (miring), <kbd>K</kbd> (tautan), dan <kbd>S</kbd> (simpan sekarang). Simpan otomatis lokal aktif dalam satu detik setelah jeda mengetik.
+              </p>
+            </div>
+            <div class="panel-block">
+              <p class="panel-block-label">Keluaran nyata</p>
+              <p class="panel-block-text">
+                Draf aman tersimpan di perangkat dengan indikator <span class="status-ok">Tersimpan</span> dan kerangka subjudul yang langsung terbentuk untuk navigasi.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div
+          role="tabpanel"
+          id="alur-panel-2"
+          class="workflow-panel"
+          aria-labelledby="alur-tab-2"
+          tabindex="0"
+          hidden
+        >
+          <div class="panel-head">
+            <h3 class="panel-title">2. Sunting &amp; Komentar</h3>
+            <span class="panel-role-tag">Peran: Penyunting</span>
+          </div>
+          <p class="panel-summary">
+            Penyunting meninjau struktur lewat kerangka di sisi kiri, memberi sorotan kuning pada bagian kalimat yang perlu ditinjau, lalu menulis catatan tepi tanpa mengubah kata asli penulis secara diam-diam.
+          </p>
+          <div class="panel-grid">
+            <div class="panel-block">
+              <p class="panel-block-label">Yang bekerja di meja</p>
+              <p class="panel-block-text">
+                Catatan tertaut langsung ke sorotan kuning, tombol <span class="spec-label">Tandai selesai</span> dengan opsi <span class="spec-label">Urungkan</span>, serta perbandingan revisi bila ada dua suntingan bersamaan.
+              </p>
+            </div>
+            <div class="panel-block">
+              <p class="panel-block-label">Keluaran nyata</p>
+              <p class="panel-block-text">
+                Riwayat versi tercatat rapi sehingga pemulihan naskah lama selalu membentuk versi baru tanpa menghilangkan revisi sebelumnya.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div
+          role="tabpanel"
+          id="alur-panel-3"
+          class="workflow-panel"
+          aria-labelledby="alur-tab-3"
+          tabindex="0"
+          hidden
+        >
+          <div class="panel-head">
+            <h3 class="panel-title">3. Pratinjau Pembaca</h3>
+            <span class="panel-role-tag">Peran: Penulis &amp; Penyunting</span>
+          </div>
+          <p class="panel-summary">
+            Sebelum dipublikasikan, panel komentar dan bilah sunting disembunyikan sepenuhnya agar penulis dan penyunting melihat hasil baca murni pada ukuran layar desktop maupun ponsel.
+          </p>
+          <div class="panel-grid">
+            <div class="panel-block">
+              <p class="panel-block-label">Yang bekerja di meja</p>
+              <p class="panel-block-text">
+                Sakelar tampilan <span class="spec-label">Desktop</span> dan <span class="spec-label">Ponsel</span>, serta pemeriksaan wajib teks alternatif (<code class="inline-code">alt</code>) atau penanda dekoratif pada setiap gambar.
+              </p>
+            </div>
+            <div class="panel-block">
+              <p class="panel-block-label">Keluaran nyata</p>
+              <p class="panel-block-text">
+                Kepastian tata letak kutipan, tabel, dan keterbacaan paragraf di layar sempit serta layar lebar sebelum tombol terbit ditekan.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div
+          role="tabpanel"
+          id="alur-panel-4"
+          class="workflow-panel"
+          aria-labelledby="alur-tab-4"
+          tabindex="0"
+          hidden
+        >
+          <div class="panel-head">
+            <h3 class="panel-title">4. Terbit</h3>
+            <span class="panel-role-tag">Peran: Pembaca</span>
+          </div>
+          <p class="panel-summary">
+            Artikel yang disetujui diterbitkan menjadi halaman baca HTML statis berkecepatan tinggi. Pembaca dapat langsung membaca tulisan tanpa perlu memasang aplikasi atau memuat skrip penyunting.
+          </p>
+          <div class="panel-grid">
+            <div class="panel-block">
+              <p class="panel-block-label">Yang bekerja di halaman baca</p>
+              <p class="panel-block-text">
+                Struktur artikel bersih dengan tipografi serif berukuran nyaman, fokus penuh pada teks, serta dukungan tema terang dan gelap yang ramah mata.
+              </p>
+            </div>
+            <div class="panel-block">
+              <p class="panel-block-label">Keluaran nyata</p>
+              <p class="panel-block-text">
+                Halaman terbitan statis yang menampilkan judul, nama penulis, tanggal terbit, dan perkiraan waktu baca otomatis.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .workflow-section {
+    background-color: var(--bg);
+    color: var(--text);
+    padding: clamp(3.5rem, 7vw, 6rem) 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .workflow-shell {
+    width: 100%;
+    max-width: 75rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .workflow-shell {
+      padding-inline: 1.5rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .workflow-shell {
+      padding-inline: 2rem;
+    }
+  }
+
+  .workflow-header {
+    max-width: 44rem;
+    margin-bottom: clamp(1.75rem, 3.5vw, 2.75rem);
+  }
+
+  .workflow-heading {
+    font-family: var(--font-serif);
+    font-size: clamp(1.5rem, 2.8vw, 2.25rem);
+    line-height: 1.2;
+    font-weight: 600;
+    color: var(--text);
+    margin: 0 0 0.75rem 0;
+  }
+
+  .workflow-lead {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .workflow-ledger {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 1024px) {
+    .workflow-ledger {
+      grid-template-columns: 20rem minmax(0, 1fr);
+      gap: 2rem;
+      align-items: start;
+    }
+  }
+
+  .workflow-tablist {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.625rem;
+  }
+
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .workflow-tablist {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .workflow-tab {
+    width: 100%;
+    min-height: 56px;
+    padding: 0.875rem 1rem;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    background-color: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--control-border);
+    border-radius: var(--radius-control);
+    transition: background-color var(--motion-fast) var(--ease-desk),
+      border-color var(--motion-fast) var(--ease-desk),
+      color var(--motion-fast) var(--ease-desk);
+  }
+
+  .workflow-tab:hover {
+    border-color: var(--accent);
+  }
+
+  .workflow-tab:active {
+    transform: translateY(1px);
+  }
+
+  .workflow-tab[aria-selected="true"] {
+    background-color: var(--accent);
+    color: var(--on-accent);
+    border-color: var(--accent);
+  }
+
+  .tab-step {
+    font-family: var(--font-serif);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .tab-role {
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  .workflow-tab[aria-selected="true"] .tab-role {
+    color: var(--on-accent);
+  }
+
+  .workflow-panels {
+    min-width: 0;
+  }
+
+  .workflow-panel {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sheet);
+    padding: clamp(1.25rem, 3.5vw, 2.25rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .workflow-panel[hidden] {
+    display: none;
+  }
+
+  .panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .panel-title {
+    font-family: var(--font-serif);
+    font-size: clamp(1.375rem, 2.4vw, 1.75rem);
+    line-height: 1.25;
+    font-weight: 600;
+    color: var(--text);
+    margin: 0;
+  }
+
+  .panel-role-tag {
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text);
+    background-color: var(--mark);
+    padding: 0.25rem 0.625rem;
+    border-radius: var(--radius-control);
+  }
+
+  .panel-summary {
+    font-family: var(--font-serif);
+    font-size: 1.125rem;
+    line-height: 1.65;
+    color: var(--text);
+    max-width: 68ch;
+    margin: 0;
+  }
+
+  .panel-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  @media (min-width: 640px) {
+    .panel-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.75rem;
+    }
+  }
+
+  .panel-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+
+  .panel-block-label {
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin: 0;
+  }
+
+  .panel-block-text {
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .panel-block-text kbd,
+  .inline-code {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    color: var(--text);
+    background-color: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    padding: 0.0625rem 0.3125rem;
+  }
+
+  .status-ok {
+    font-weight: 600;
+    color: var(--success);
+  }
+
+  .spec-label {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .workflow-tab {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  function initWorkflowTabs(): void {
+    const tablist = document.querySelector('#alur [role="tablist"]');
+    if (!tablist) return;
+
+    const tabs = Array.from(tablist.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const panels = tabs.map((tab) => {
+      const id = tab.getAttribute('aria-controls');
+      return id ? document.getElementById(id) : null;
+    });
+
+    function activateTab(index: number, moveFocus: boolean): void {
+      tabs.forEach((tab, i) => {
+        const selected = i === index;
+        tab.setAttribute('aria-selected', String(selected));
+        tab.setAttribute('tabindex', selected ? '0' : '-1');
+        const panel = panels[i];
+        if (panel) {
+          panel.hidden = !selected;
+        }
+      });
+      if (moveFocus) {
+        tabs[index]?.focus();
+      }
+    }
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => activateTab(index, false));
+
+      tab.addEventListener('keydown', (event: KeyboardEvent) => {
+        let nextIndex: number | null = null;
+        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+          nextIndex = (index + 1) % tabs.length;
+        } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+          nextIndex = (index - 1 + tabs.length) % tabs.length;
+        } else if (event.key === 'Home') {
+          nextIndex = 0;
+        } else if (event.key === 'End') {
+          nextIndex = tabs.length - 1;
+        }
+
+        if (nextIndex !== null) {
+          event.preventDefault();
+          activateTab(nextIndex, true);
+        }
+      });
+    });
+  }
+
+  initWorkflowTabs();
+</script>

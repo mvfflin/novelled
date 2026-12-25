@@ -1,0 +1,222 @@
+---
+const faqItems = [
+  {
+    question:
+      'Apa bedanya Novelled. dengan pengolah kata atau aplikasi catatan biasa?',
+    answer:
+      'Novelled. dirancang khusus untuk alur kerja menulis, menyunting, dan menerbitkan artikel panjang. Penulis bekerja di lembar naskah yang tenang dengan lebar baca yang nyaman, sementara penyunting memberi sorotan kuning dan catatan langsung di tepi halaman tanpa mengacaukan isi naskah utama.',
+  },
+  {
+    question:
+      'Bagaimana jika koneksi internet terputus saat saya sedang menulis?',
+    answer:
+      'Setiap ketikan disimpan otomatis secara lokal di peramban perangkat Anda segera setelah Anda berhenti mengetik, disertai penanda status simpan yang jelas. Saat koneksi kembali terhubung, perubahan naskah disinkronkan tanpa menghilangkan tulisan yang sudah dibuat saat luring.',
+  },
+  {
+    question:
+      'Apa yang terjadi bila penulis dan penyunting mengubah draf yang sama?',
+    answer:
+      'Novelled. tidak pernah menimpa perubahan secara diam-diam. Bila dua orang menyunting bagian draf yang sama, kedua versi ditampilkan agar Anda dapat memilih mana yang dipertahankan. Setiap pemulihan dari riwayat versi juga menyimpan salinan baru sehingga suntingan sebelumnya tetap aman.',
+  },
+  {
+    question:
+      'Apakah format tulisan dari Word atau Google Docs tetap berantakan saat ditempel?',
+    answer:
+      'Tidak. Saat Anda menempelkan tulisan dari Word atau Google Docs, Novelled. membersihkan gaya tempelan yang berlebih dan menormalkan struktur HTML menjadi blok tulisan yang rapi seperti paragraf, subjudul, daftar, kutipan, kode, pembatas, dan tabel.',
+  },
+  {
+    question:
+      'Apakah pembaca perlu masuk atau memasang aplikasi khusus untuk membaca tulisan yang terbit?',
+    answer:
+      'Tidak perlu. Tulisan yang sudah terbit disajikan sebagai halaman web HTML statis yang ringan dan dapat dibuka langsung dari peramban ponsel maupun komputer. Pembaca langsung melihat judul, nama penulis, tanggal terbit, perkiraan waktu baca, dan isi tulisan tanpa keharusan masuk akun.',
+  },
+];
+---
+
+<section id="tanya-jawab" aria-labelledby="faq-heading" class="faq-section">
+  <div class="faq-container">
+    <div class="faq-column">
+      <header class="faq-header">
+        <h2 id="faq-heading" class="faq-heading">
+          Pertanyaan yang sering diajukan
+        </h2>
+        <p class="faq-lead">
+          Penjelasan singkat mengenai ruang tulis, penyimpanan luring, penyuntingan bersama, dan halaman baca Novelled.
+        </p>
+      </header>
+
+      <div class="faq-list">
+        {
+          faqItems.map((item) => (
+            <details class="faq-item">
+              <summary class="faq-summary">
+                <span class="faq-question">{item.question}</span>
+                <span class="faq-icon" aria-hidden="true">
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </span>
+              </summary>
+              <div class="faq-answer-wrap">
+                <p class="faq-answer">{item.answer}</p>
+              </div>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq-section {
+    background-color: var(--surface);
+    padding-block: clamp(3rem, 7vw, 5.5rem);
+    border-top: 1px solid var(--border);
+  }
+
+  .faq-container {
+    max-width: 75rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .faq-container {
+      padding-inline: 1.5rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .faq-container {
+      padding-inline: 2rem;
+    }
+  }
+
+  /* Centered 68ch reading column contrasts with the two-column form above (RHYTHM 2). */
+  .faq-column {
+    max-width: 68ch;
+    margin-inline: auto;
+  }
+
+  .faq-header {
+    margin-bottom: clamp(1.75rem, 3.5vw, 2.5rem);
+  }
+
+  .faq-heading {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-serif);
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--text);
+  }
+
+  .faq-lead {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+
+  .faq-list {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .faq-item {
+    border-top: 1px solid var(--border);
+  }
+
+  .faq-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 44px;
+    padding-block: 1.125rem;
+    list-style: none;
+    cursor: pointer;
+    font-family: var(--font-serif);
+    font-size: clamp(1.0625rem, 1.5vw, 1.1875rem);
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--text);
+    text-align: left;
+    transition: color var(--motion-fast) var(--ease-desk);
+  }
+
+  .faq-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-summary::marker {
+    content: '';
+  }
+
+  .faq-summary:hover {
+    color: var(--accent);
+  }
+
+  .faq-summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: var(--radius-control);
+  }
+
+  .faq-question {
+    min-width: 0;
+  }
+
+  .faq-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    color: var(--muted);
+  }
+
+  .faq-summary:hover .faq-icon {
+    color: var(--accent);
+  }
+
+  .faq-icon svg {
+    transition: transform var(--motion-base) var(--ease-desk);
+  }
+
+  .faq-item[open] .faq-icon svg {
+    transform: rotate(180deg);
+  }
+
+  .faq-answer-wrap {
+    padding-bottom: 1.25rem;
+    padding-right: clamp(0rem, 4vw, 2rem);
+  }
+
+  .faq-answer {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--muted);
+    text-align: left;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .faq-summary,
+    .faq-icon svg {
+      transition: none;
+    }
+  }
+</style>

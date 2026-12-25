@@ -1,0 +1,1084 @@
+---
+// Waitlist section inviting writers and editors to register locally for Novelled. Early Access.
+---
+
+<section id="daftar-tunggu" aria-labelledby="waitlist-heading" class="waitlist-section">
+  <div class="waitlist-container">
+    <div class="waitlist-grid">
+      <div class="waitlist-intro">
+        <h2 id="waitlist-heading" class="waitlist-heading">
+          Bergabung dalam akses awal Novelled.
+        </h2>
+        <p class="waitlist-lead">
+          Kami membuka daftar tunggu bagi penulis dan penyunting yang ingin menguji ruang tulis serta meja sunting Novelled. lebih awal sebelum peluncuran terbuka.
+        </p>
+        <p class="waitlist-detail">
+          Pendaftar awal akan dikabari saat akun uji coba siap dipakai bersama naskah nyata, baik untuk menulis draf panjang maupun mengulas tulisan bersama penyunting.
+        </p>
+
+        <aside class="local-notice" aria-label="Catatan pratinjau lokal">
+          <svg
+            class="local-notice-icon"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M12 16v-4"></path>
+            <path d="M12 8h.01"></path>
+          </svg>
+          <p class="local-notice-text">
+            Pratinjau pendaftaran lokal: data disimpan sementara di peramban ini sambil layanan pendaftaran daring disiapkan.
+          </p>
+        </aside>
+      </div>
+
+      <div class="waitlist-sheet">
+        <form id="waitlist-form" class="waitlist-form" novalidate>
+          <div
+            id="waitlist-status-banner"
+            class="status-banner status-banner--info"
+            role="status"
+            aria-live="polite"
+            hidden
+          >
+            <svg
+              class="status-icon"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M12 16v-4"></path>
+              <path d="M12 8h.01"></path>
+            </svg>
+            <p id="waitlist-status-text" class="status-text"></p>
+          </div>
+
+          <div
+            id="waitlist-error-summary"
+            class="status-banner status-banner--error"
+            role="alert"
+            tabindex="-1"
+            hidden
+          >
+            <svg
+              class="status-icon"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
+              <path d="M12 9v4"></path>
+              <path d="M12 17h.01"></path>
+            </svg>
+            <p id="waitlist-error-summary-text" class="status-text"></p>
+          </div>
+
+          <div class="field">
+            <label for="waitlist-name" class="field-label">
+              Nama panggilan atau pena
+            </label>
+            <input
+              id="waitlist-name"
+              name="name"
+              type="text"
+              autocomplete="name"
+              placeholder="Nama Anda"
+              required
+              aria-required="true"
+              aria-describedby="waitlist-name-error"
+              class="field-control"
+            />
+            <p id="waitlist-name-error" class="field-error" hidden>
+              <svg
+                class="field-error-icon"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
+                <path d="M12 9v4"></path>
+                <path d="M12 17h.01"></path>
+              </svg>
+              <span id="waitlist-name-error-text">Isi nama panggilan atau nama pena Anda terlebih dahulu.</span>
+            </p>
+          </div>
+
+          <div class="field">
+            <label for="waitlist-email" class="field-label">
+              Alamat posel
+            </label>
+            <input
+              id="waitlist-email"
+              name="email"
+              type="email"
+              inputmode="email"
+              autocomplete="email"
+              placeholder="nama@contoh.id"
+              required
+              aria-required="true"
+              aria-describedby="waitlist-email-error"
+              class="field-control"
+            />
+            <p id="waitlist-email-error" class="field-error" hidden>
+              <svg
+                class="field-error-icon"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
+                <path d="M12 9v4"></path>
+                <path d="M12 17h.01"></path>
+              </svg>
+              <span id="waitlist-email-error-text">Format alamat posel belum tepat. Contoh yang benar: nama@contoh.id.</span>
+            </p>
+          </div>
+
+          <div class="field">
+            <label for="waitlist-role" class="field-label">
+              Peran utama
+            </label>
+            <div class="select-wrap">
+              <select id="waitlist-role" name="role" class="field-control field-select">
+                <option value="Penulis">Penulis</option>
+                <option value="Penyunting">Penyunting</option>
+                <option value="Penulis dan Penyunting">Penulis dan Penyunting</option>
+              </select>
+              <svg
+                class="select-chevron"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m6 9 6 6 6-6"></path>
+              </svg>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="waitlist-notes" class="field-label">
+              Jenis naskah yang sering ditulis <span class="label-optional">(Opsional)</span>
+            </label>
+            <textarea
+              id="waitlist-notes"
+              name="notes"
+              rows="3"
+              placeholder="Misalnya esai panjang, cerpen, atau buletin..."
+              class="field-control field-textarea"
+            ></textarea>
+          </div>
+
+          <div class="form-actions">
+            <p class="legal-consent">
+              Pendaftaran ini mengikuti
+              <a href="/ketentuan" class="legal-link">Ketentuan Layanan</a>
+              dan
+              <a href="/privasi" class="legal-link">Kebijakan Privasi</a>
+              Novelled.
+            </p>
+
+            <button type="submit" id="waitlist-submit" class="btn-primary">
+              <svg
+                id="waitlist-spinner"
+                class="btn-spinner"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                hidden
+              >
+                <path d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+              </svg>
+              <span id="waitlist-submit-label">Daftar Akses Awal</span>
+            </button>
+          </div>
+        </form>
+
+        <div id="waitlist-saved" class="waitlist-saved" hidden>
+          <div class="status-banner status-banner--success">
+            <svg
+              class="status-icon"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M20 6 9 17l-5-5"></path>
+            </svg>
+            <h3 id="waitlist-saved-heading" class="saved-heading" tabindex="-1">
+              Pendaftaran akses awal tersimpan di peramban ini.
+            </h3>
+          </div>
+
+          <p class="saved-note">
+            Pratinjau pendaftaran lokal: data disimpan sementara di peramban ini sambil layanan pendaftaran daring disiapkan.
+          </p>
+
+          <dl class="saved-details">
+            <div class="saved-row">
+              <dt>Nama panggilan atau pena</dt>
+              <dd id="saved-name"></dd>
+            </div>
+            <div class="saved-row">
+              <dt>Alamat posel</dt>
+              <dd id="saved-email" class="saved-break"></dd>
+            </div>
+            <div class="saved-row">
+              <dt>Peran utama</dt>
+              <dd id="saved-role"></dd>
+            </div>
+            <div class="saved-row">
+              <dt>Jenis naskah</dt>
+              <dd id="saved-notes" class="saved-break"></dd>
+            </div>
+            <div class="saved-row">
+              <dt>Disimpan pada</dt>
+              <dd id="saved-timestamp"></dd>
+            </div>
+          </dl>
+
+          <div class="saved-actions">
+            <button type="button" id="waitlist-edit-btn" class="btn-secondary">
+              Ubah data
+            </button>
+            <button type="button" id="waitlist-cancel-btn" class="btn-danger-outline">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 6h18"></path>
+                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+              </svg>
+              <span>Batalkan pendaftaran</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const STORAGE_KEY = 'novelled-waitlist';
+  const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  interface WaitlistRecord {
+    name: string;
+    email: string;
+    role: string;
+    notes: string;
+    savedAt: string;
+  }
+
+  function initWaitlist() {
+    const form = document.getElementById('waitlist-form') as HTMLFormElement | null;
+    const savedView = document.getElementById('waitlist-saved') as HTMLDivElement | null;
+    if (!form || !savedView || form.dataset.initialized === 'true') return;
+    form.dataset.initialized = 'true';
+
+    const nameInput = document.getElementById('waitlist-name') as HTMLInputElement;
+    const emailInput = document.getElementById('waitlist-email') as HTMLInputElement;
+    const roleSelect = document.getElementById('waitlist-role') as HTMLSelectElement;
+    const notesInput = document.getElementById('waitlist-notes') as HTMLTextAreaElement;
+
+    const nameError = document.getElementById('waitlist-name-error') as HTMLParagraphElement;
+    const emailError = document.getElementById('waitlist-email-error') as HTMLParagraphElement;
+    const emailErrorText = document.getElementById('waitlist-email-error-text') as HTMLSpanElement;
+
+    const errorSummary = document.getElementById('waitlist-error-summary') as HTMLDivElement;
+    const errorSummaryText = document.getElementById('waitlist-error-summary-text') as HTMLParagraphElement;
+    const statusBanner = document.getElementById('waitlist-status-banner') as HTMLDivElement;
+    const statusText = document.getElementById('waitlist-status-text') as HTMLParagraphElement;
+
+    const submitBtn = document.getElementById('waitlist-submit') as HTMLButtonElement;
+    const submitLabel = document.getElementById('waitlist-submit-label') as HTMLSpanElement;
+    const spinner = document.getElementById('waitlist-spinner') as unknown as SVGElement;
+
+    const savedHeading = document.getElementById('waitlist-saved-heading') as HTMLHeadingElement;
+    const savedName = document.getElementById('saved-name') as HTMLElement;
+    const savedEmail = document.getElementById('saved-email') as HTMLElement;
+    const savedRole = document.getElementById('saved-role') as HTMLElement;
+    const savedNotes = document.getElementById('saved-notes') as HTMLElement;
+    const savedTimestamp = document.getElementById('saved-timestamp') as HTMLElement;
+    const editBtn = document.getElementById('waitlist-edit-btn') as HTMLButtonElement;
+    const cancelBtn = document.getElementById('waitlist-cancel-btn') as HTMLButtonElement;
+
+    let isEditing = false;
+    let isSubmitting = false;
+
+    function readSavedRecord(): WaitlistRecord | null {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw) as Partial<WaitlistRecord>;
+        if (!parsed || typeof parsed.name !== 'string' || typeof parsed.email !== 'string') {
+          return null;
+        }
+        return {
+          name: parsed.name,
+          email: parsed.email,
+          role: typeof parsed.role === 'string' ? parsed.role : 'Penulis',
+          notes: typeof parsed.notes === 'string' ? parsed.notes : '',
+          savedAt: typeof parsed.savedAt === 'string' ? parsed.savedAt : new Date().toISOString(),
+        };
+      } catch {
+        return null;
+      }
+    }
+
+    function formatSavedDate(isoString: string): string {
+      try {
+        const date = new Date(isoString);
+        if (Number.isNaN(date.getTime())) return 'Baru saja';
+        return new Intl.DateTimeFormat('id-ID', {
+          dateStyle: 'medium',
+          timeStyle: 'short',
+        }).format(date);
+      } catch {
+        return 'Baru saja';
+      }
+    }
+
+    function clearFieldErrors() {
+      nameInput.removeAttribute('aria-invalid');
+      emailInput.removeAttribute('aria-invalid');
+      nameError.hidden = true;
+      emailError.hidden = true;
+      errorSummary.hidden = true;
+      errorSummaryText.textContent = '';
+    }
+
+    function hideStatusBanner() {
+      statusBanner.hidden = true;
+      statusText.textContent = '';
+    }
+
+    function setLoadingState(loading: boolean) {
+      isSubmitting = loading;
+      submitBtn.disabled = loading;
+      submitBtn.setAttribute('aria-busy', loading ? 'true' : 'false');
+      spinner.hidden = !loading;
+      if (loading) {
+        submitLabel.textContent = 'Mengirim pendaftaran...';
+      } else {
+        submitLabel.textContent = isEditing ? 'Simpan Perubahan' : 'Daftar Akses Awal';
+      }
+    }
+
+    function showSavedState(record: WaitlistRecord, moveFocus: boolean) {
+      savedName.textContent = record.name;
+      savedEmail.textContent = record.email;
+      savedRole.textContent = record.role;
+      if (record.notes.trim().length > 0) {
+        savedNotes.textContent = record.notes;
+        savedNotes.classList.remove('saved-empty');
+      } else {
+        savedNotes.textContent = 'Tidak diisi';
+        savedNotes.classList.add('saved-empty');
+      }
+      savedTimestamp.textContent = formatSavedDate(record.savedAt);
+
+      form.hidden = true;
+      savedView.hidden = false;
+      if (moveFocus) {
+        savedHeading.focus();
+      }
+    }
+
+    function showFormState(noticeMessage?: string) {
+      savedView.hidden = true;
+      form.hidden = false;
+      clearFieldErrors();
+      if (noticeMessage) {
+        statusText.textContent = noticeMessage;
+        statusBanner.hidden = false;
+      } else {
+        hideStatusBanner();
+      }
+    }
+
+    function validateInputs(): boolean {
+      clearFieldErrors();
+      hideStatusBanner();
+
+      const nameVal = nameInput.value.trim();
+      const emailVal = emailInput.value.trim();
+      let firstInvalid: HTMLElement | null = null;
+
+      if (!nameVal) {
+        nameInput.setAttribute('aria-invalid', 'true');
+        nameError.hidden = false;
+        firstInvalid = nameInput;
+      }
+
+      if (!emailVal) {
+        emailInput.setAttribute('aria-invalid', 'true');
+        emailErrorText.textContent = 'Masukkan alamat posel Anda terlebih dahulu.';
+        emailError.hidden = false;
+        if (!firstInvalid) firstInvalid = emailInput;
+      } else if (!EMAIL_PATTERN.test(emailVal)) {
+        emailInput.setAttribute('aria-invalid', 'true');
+        emailErrorText.textContent =
+          'Format alamat posel belum tepat. Contoh yang benar: nama@contoh.id.';
+        emailError.hidden = false;
+        if (!firstInvalid) firstInvalid = emailInput;
+      }
+
+      if (firstInvalid) {
+        errorSummaryText.textContent =
+          'Periksa kembali kolom yang ditandai sebelum melanjutkan.';
+        errorSummary.hidden = false;
+        firstInvalid.focus();
+        return false;
+      }
+
+      return true;
+    }
+
+    nameInput.addEventListener('input', () => {
+      hideStatusBanner();
+      if (nameInput.getAttribute('aria-invalid') === 'true' && nameInput.value.trim()) {
+        nameInput.removeAttribute('aria-invalid');
+        nameError.hidden = true;
+        if (emailInput.getAttribute('aria-invalid') !== 'true') {
+          errorSummary.hidden = true;
+        }
+      }
+    });
+
+    emailInput.addEventListener('input', () => {
+      hideStatusBanner();
+      const val = emailInput.value.trim();
+      if (emailInput.getAttribute('aria-invalid') === 'true' && val && EMAIL_PATTERN.test(val)) {
+        emailInput.removeAttribute('aria-invalid');
+        emailError.hidden = true;
+        if (nameInput.getAttribute('aria-invalid') !== 'true') {
+          errorSummary.hidden = true;
+        }
+      }
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (isSubmitting) return;
+      if (!validateInputs()) return;
+
+      const payload: WaitlistRecord = {
+        name: nameInput.value.trim(),
+        email: emailInput.value.trim(),
+        role: roleSelect.value || 'Penulis',
+        notes: notesInput.value.trim(),
+        savedAt: new Date().toISOString(),
+      };
+
+      setLoadingState(true);
+
+      // TODO: Sambungkan formulir akses awal ke endpoint backend produksi.
+      await new Promise((resolve) => window.setTimeout(resolve, 420));
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        isEditing = false;
+        setLoadingState(false);
+        showSavedState(payload, true);
+      } catch {
+        setLoadingState(false);
+        errorSummaryText.textContent =
+          'Penyimpanan lokal peramban tidak tersedia. Aktifkan penyimpanan peramban lalu coba lagi.';
+        errorSummary.hidden = false;
+        errorSummary.focus();
+      }
+    });
+
+    editBtn.addEventListener('click', () => {
+      const existing = readSavedRecord();
+      if (existing) {
+        const validRoles = ['Penulis', 'Penyunting', 'Penulis dan Penyunting'];
+        nameInput.value = existing.name;
+        emailInput.value = existing.email;
+        roleSelect.value = validRoles.includes(existing.role) ? existing.role : 'Penulis';
+        notesInput.value = existing.notes;
+      }
+      isEditing = true;
+      submitLabel.textContent = 'Simpan Perubahan';
+      showFormState();
+      nameInput.focus();
+    });
+
+    cancelBtn.addEventListener('click', () => {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch {
+        // Abaikan jika penyimpanan lokal dibatasi peramban.
+      }
+      isEditing = false;
+      form.reset();
+      roleSelect.value = 'Penulis';
+      submitLabel.textContent = 'Daftar Akses Awal';
+      showFormState('Pendaftaran lokal dibatalkan. Formulir kembali kosong.');
+      nameInput.focus();
+    });
+
+    const initialRecord = readSavedRecord();
+    if (initialRecord) {
+      showSavedState(initialRecord, false);
+    }
+  }
+
+  initWaitlist();
+</script>
+
+<style>
+  .waitlist-section {
+    background-color: var(--bg);
+    padding-block: clamp(3rem, 7vw, 5.5rem);
+    border-top: 1px solid var(--border);
+  }
+
+  .waitlist-container {
+    max-width: 75rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .waitlist-container {
+      padding-inline: 1.5rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .waitlist-container {
+      padding-inline: 2rem;
+    }
+  }
+
+  .waitlist-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1.75rem, 4vw, 3.5rem);
+    align-items: start;
+  }
+
+  @media (min-width: 40rem) and (max-width: 59.99rem) {
+    .waitlist-grid {
+      max-width: 42rem;
+      margin-inline: auto;
+    }
+  }
+
+  @media (min-width: 60rem) {
+    .waitlist-grid {
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.1fr);
+    }
+  }
+
+  .waitlist-intro {
+    min-width: 0;
+  }
+
+  .waitlist-heading {
+    margin: 0 0 1rem;
+    font-family: var(--font-serif);
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--text);
+  }
+
+  .waitlist-lead,
+  .waitlist-detail {
+    margin: 0 0 1rem;
+    max-width: 54ch;
+    font-family: var(--font-sans);
+    font-size: clamp(1rem, 1.25vw, 1.125rem);
+    line-height: 1.65;
+    color: var(--text);
+  }
+
+  .waitlist-detail {
+    color: var(--muted);
+    font-size: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .local-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
+    background-color: var(--mark);
+    color: var(--text);
+    border-radius: var(--radius-sheet);
+    max-width: 54ch;
+  }
+
+  .local-notice-icon {
+    flex-shrink: 0;
+    margin-top: 0.125rem;
+    color: var(--text);
+  }
+
+  .local-notice-text {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--text);
+  }
+
+  .waitlist-sheet {
+    min-width: 0;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sheet);
+    padding: clamp(1.25rem, 3vw, 2rem);
+  }
+
+  .waitlist-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .waitlist-form[hidden],
+  .waitlist-saved[hidden] {
+    display: none;
+  }
+
+  .status-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
+    border-radius: var(--radius-control);
+    border: 1px solid var(--border);
+    background-color: var(--bg);
+    color: var(--text);
+  }
+
+  .status-banner[hidden] {
+    display: none;
+  }
+
+  .status-banner--error {
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+
+  .status-banner--success {
+    border-color: var(--success);
+    color: var(--success);
+    align-items: center;
+  }
+
+  .status-banner--info {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  .status-banner--info .status-icon {
+    color: var(--accent);
+  }
+
+  .status-icon {
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+
+  .status-banner--success .status-icon {
+    margin-top: 0;
+  }
+
+  .status-text {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .field-label {
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .label-optional {
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  .field-control {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0.625rem 0.875rem;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--text);
+    background-color: var(--surface);
+    border: 1px solid var(--control-border);
+    border-radius: var(--radius-control);
+    transition: border-color var(--motion-fast) var(--ease-desk);
+  }
+
+  .field-control::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+
+  .field-control:hover {
+    border-color: var(--text);
+  }
+
+  .field-control:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-color: var(--accent);
+  }
+
+  .field-control[aria-invalid='true'] {
+    border-color: var(--danger);
+  }
+
+  .select-wrap {
+    position: relative;
+  }
+
+  .field-select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 2.75rem;
+    cursor: pointer;
+  }
+
+  .field-select option {
+    background-color: var(--surface);
+    color: var(--text);
+  }
+
+  .select-chevron {
+    position: absolute;
+    right: 0.875rem;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: var(--text);
+  }
+
+  .field-textarea {
+    min-height: 5.5rem;
+    resize: vertical;
+  }
+
+  .field-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--danger);
+  }
+
+  .field-error[hidden] {
+    display: none;
+  }
+
+  .field-error-icon {
+    flex-shrink: 0;
+    margin-top: 0.15rem;
+  }
+
+  .form-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding-top: 0.25rem;
+  }
+
+  .legal-consent {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.75;
+    color: var(--muted);
+  }
+
+  .legal-link {
+    display: inline-block;
+    padding-block: 0.25rem;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    font-weight: 500;
+  }
+
+  .legal-link:hover {
+    color: var(--text);
+  }
+
+  .legal-link:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: var(--radius-sheet);
+  }
+
+  .btn-primary,
+  .btn-secondary,
+  .btn-danger-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0.6875rem 1.25rem;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.3;
+    border-radius: var(--radius-control);
+    cursor: pointer;
+    transition:
+      background-color var(--motion-fast) var(--ease-desk),
+      border-color var(--motion-fast) var(--ease-desk),
+      color var(--motion-fast) var(--ease-desk),
+      transform var(--motion-fast) var(--ease-desk);
+  }
+
+  .btn-primary {
+    width: 100%;
+    border: 1px solid var(--accent);
+    background-color: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    filter: brightness(0.92);
+  }
+
+  .btn-primary:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .btn-primary:disabled {
+    cursor: not-allowed;
+    background-color: var(--bg);
+    color: var(--text);
+    border-color: var(--control-border);
+  }
+
+  .btn-primary:focus-visible,
+  .btn-secondary:focus-visible,
+  .btn-danger-outline:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .btn-spinner {
+    animation: waitlist-spin 900ms linear infinite;
+  }
+
+  .btn-spinner[hidden] {
+    display: none;
+  }
+
+  @keyframes waitlist-spin {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .waitlist-saved {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .saved-heading {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--text);
+    border-radius: var(--radius-sheet);
+  }
+
+  .saved-note {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+
+  .saved-details {
+    margin: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .saved-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  @media (min-width: 34rem) {
+    .saved-row {
+      grid-template-columns: minmax(0, 11.5rem) minmax(0, 1fr);
+      gap: 1rem;
+      align-items: baseline;
+    }
+  }
+
+  .saved-row dt {
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .saved-row dd {
+    margin: 0;
+    min-width: 0;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--text);
+  }
+
+  .saved-break {
+    overflow-wrap: anywhere;
+  }
+
+  .saved-empty {
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  .saved-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding-top: 0.25rem;
+  }
+
+  .btn-secondary {
+    flex: 1 1 auto;
+    border: 1px solid var(--control-border);
+    background-color: var(--surface);
+    color: var(--text);
+  }
+
+  .btn-secondary:hover {
+    background-color: var(--bg);
+    border-color: var(--text);
+  }
+
+  .btn-secondary:active {
+    transform: translateY(1px);
+  }
+
+  .btn-danger-outline {
+    flex: 1 1 auto;
+    border: 1px solid var(--danger);
+    background-color: var(--surface);
+    color: var(--danger);
+  }
+
+  .btn-danger-outline:hover {
+    background-color: var(--bg);
+  }
+
+  .btn-danger-outline:active {
+    transform: translateY(1px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .field-control,
+    .btn-primary,
+    .btn-secondary,
+    .btn-danger-outline {
+      transition: none;
+    }
+
+    .btn-spinner {
+      animation: none;
+    }
+  }
+</style>

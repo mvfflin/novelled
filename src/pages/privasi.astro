@@ -1,0 +1,84 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout
+  title="Kebijakan Privasi | Novelled."
+  description="Penjelasan jujur mengenai penyimpanan lokal peramban untuk draf pratinjau, preferensi tema, dan daftar tunggu akses awal Novelled."
+  docPage="privasi"
+>
+  <h1>Kebijakan Privasi</h1>
+  <p class="doc-meta">
+    Status layanan: penyimpanan lokal di perangkat Anda, tanpa server daring.
+  </p>
+
+  <p>
+    Kebijakan ini menjelaskan secara ringkas data apa saja yang disentuh saat
+    Anda membuka situs pratinjau Novelled. dan di mana data tersebut berada saat
+    ini.
+  </p>
+
+  <h2>1. Data yang tersimpan di peramban Anda</h2>
+  <p>
+    Situs pratinjau ini hanya menyimpan data pada <code>localStorage</code>
+    peramban Anda sendiri agar hasil uji coba tidak langsung hilang saat
+    halaman dimuat ulang:
+  </p>
+  <ul>
+    <li>
+      Preferensi tema tampilan terang atau gelap pada kunci{" "}
+      <code>novelled-theme</code>.
+    </li>
+    <li>
+      Isi draf contoh dan komentar tepi pada pratinjau Meja Sunting jika Anda
+      menyunting atau menambah catatan.
+    </li>
+    <li>
+      Isian formulir daftar tunggu akses awal pada kunci{" "}
+      <code>novelled-waitlist</code> berupa nama panggilan atau pena, alamat
+      posel, peran utama, serta catatan jenis naskah apabila Anda mengisinya.
+    </li>
+  </ul>
+
+  <h2>2. Tidak ada pengiriman ke server atau pelacak pihak ketiga</h2>
+  <p>
+    Pada versi pratinjau statis ini, isian formulir akses awal dan suntingan
+    naskah belum dikirim ke basis data eksternal. Novelled. juga menyajikan
+    berkas huruf langsung dari peladen situs sendiri tanpa meminta font dari
+    pihak ketiga, dan tidak memasang kuki iklan maupun skrip pelacakan lintas
+    situs.
+  </p>
+
+  <h2>3. Kendali penuh atas data lokal Anda</h2>
+  <p>
+    Anda dapat mengubah atau menghapus seluruh data lokal kapan saja langsung
+    dari antarmuka halaman ini maupun dari pengaturan peramban Anda:
+  </p>
+  <ul>
+    <li>
+      Gunakan tombol <strong>Pulihkan Naskah Awal</strong> di Meja Sunting untuk
+      mengembalikan draf contoh ke kondisi semula.
+    </li>
+    <li>
+      Gunakan tombol <strong>Ubah data</strong> atau{" "}
+      <strong>Batalkan pendaftaran</strong> pada bagian Daftar Akses Awal untuk
+      memperbarui atau menghapus data yang tersimpan.
+    </li>
+    <li>
+      Hapus penyimpanan situs melalui pengaturan privasi peramban untuk
+      membersihkan seluruh kunci lokal sekaligus.
+    </li>
+  </ul>
+
+  <h2>4. Rencana saat layanan daring dibuka</h2>
+  <p>
+    Saat pendaftaran akses awal terhubung ke server produksi nanti, kami akan
+    meminta persetujuan yang jelas di formulir sebelum mengirimkan alamat posel
+    Anda, dan memperbarui halaman ini beserta{" "}
+    <a href="/ketentuan">Ketentuan Layanan</a>.
+  </p>
+
+  <div class="doc-actions">
+    <a href="/" class="doc-back-link">Kembali ke beranda Novelled.</a>
+  </div>
+</Layout>

@@ -1,0 +1,583 @@
+---
+const navItems = [
+  { href: '#tentang', label: 'Tentang' },
+  { href: '#meja-sunting', label: 'Meja Sunting' },
+  { href: '#fitur', label: 'Kemampuan' },
+  { href: '#alur', label: 'Alur Kerja' },
+  { href: '#tanya-jawab', label: 'Tanya Jawab' },
+];
+---
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="#beranda" class="brand-wordmark">Novelled.</a>
+
+    <nav aria-label="Navigasi utama" class="desktop-nav">
+      <ul class="nav-list">
+        {navItems.map((item) => (
+          <li>
+            <a href={item.href} class="nav-link">{item.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <button
+        type="button"
+        id="theme-toggle"
+        class="theme-toggle"
+        aria-label="Ubah tema tampilan, saat ini terang"
+        aria-pressed="false"
+      >
+        <svg
+          class="theme-icon theme-icon-sun"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+        </svg>
+        <svg
+          class="theme-icon theme-icon-moon"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M20.35 15.35A9 9 0 0 1 8.65 3.65a9 9 0 1 0 11.7 11.7Z"></path>
+        </svg>
+        <span class="theme-toggle-label" data-theme-label>Terang</span>
+      </button>
+
+      <a href="#daftar-tunggu" class="nav-cta">Daftar Akses Awal</a>
+
+      <button
+        type="button"
+        id="mobile-menu-toggle"
+        class="mobile-menu-toggle"
+        aria-expanded="false"
+        aria-controls="mobile-nav-panel"
+      >
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M4 7h16M4 12h16M4 17h16"></path>
+        </svg>
+        <span>Menu</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div id="mobile-nav-backdrop" class="mobile-nav-backdrop" hidden></div>
+
+<div
+  id="mobile-nav-panel"
+  class="mobile-nav-panel"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Menu navigasi"
+  hidden
+>
+  <div class="mobile-panel-header">
+    <span class="mobile-panel-brand">Novelled.</span>
+    <button
+      type="button"
+      id="mobile-menu-close"
+      class="mobile-menu-close"
+      aria-label="Tutup menu navigasi"
+    >
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M6 6l12 12M18 6 6 18"></path>
+      </svg>
+      <span>Tutup</span>
+    </button>
+  </div>
+
+  <nav aria-label="Navigasi seluler" class="mobile-nav">
+    <ul class="mobile-nav-list">
+      {navItems.map((item) => (
+        <li>
+          <a href={item.href} class="mobile-nav-link">{item.label}</a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+
+  <div class="mobile-panel-footer">
+    <a href="#daftar-tunggu" class="mobile-nav-cta">Daftar Akses Awal</a>
+  </div>
+</div>
+
+<script>
+  const themeToggle = document.getElementById('theme-toggle');
+  const themeLabel = themeToggle?.querySelector('[data-theme-label]');
+  const menuToggle = document.getElementById('mobile-menu-toggle');
+  const menuClose = document.getElementById('mobile-menu-close');
+  const mobilePanel = document.getElementById('mobile-nav-panel');
+  const mobileBackdrop = document.getElementById('mobile-nav-backdrop');
+
+  function getActiveTheme(): 'light' | 'dark' {
+    if (document.documentElement.dataset.theme === 'dark') return 'dark';
+    if (document.documentElement.dataset.theme === 'light') return 'light';
+    try {
+      const saved = localStorage.getItem('novelled-theme');
+      if (saved === 'dark' || saved === 'light') return saved;
+    } catch {
+      // Ignore storage access errors in restricted contexts.
+    }
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+
+  function syncThemeControl(theme: 'light' | 'dark') {
+    document.documentElement.dataset.theme = theme;
+    if (!themeToggle) return;
+    const isDark = theme === 'dark';
+    themeToggle.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+    themeToggle.setAttribute(
+      'aria-label',
+      isDark ? 'Ubah tema tampilan, saat ini gelap' : 'Ubah tema tampilan, saat ini terang',
+    );
+    if (themeLabel) {
+      themeLabel.textContent = isDark ? 'Gelap' : 'Terang';
+    }
+  }
+
+  syncThemeControl(getActiveTheme());
+
+  themeToggle?.addEventListener('click', () => {
+    const nextTheme = getActiveTheme() === 'dark' ? 'light' : 'dark';
+    try {
+      localStorage.setItem('novelled-theme', nextTheme);
+    } catch {
+      // Continue switching theme for the active session even if storage fails.
+    }
+    syncThemeControl(nextTheme);
+  });
+
+  let releaseTrap: (() => void) | null = null;
+
+  function getFocusable(container: HTMLElement): HTMLElement[] {
+    return Array.from(
+      container.querySelectorAll<HTMLElement>(
+        'a[href], button:not(:disabled), [tabindex]:not([tabindex="-1"])',
+      ),
+    );
+  }
+
+  function closeMobileMenu(restoreFocus: boolean) {
+    if (!mobilePanel || !mobileBackdrop || !menuToggle || mobilePanel.hidden) return;
+    mobilePanel.hidden = true;
+    mobileBackdrop.hidden = true;
+    menuToggle.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+    if (releaseTrap) {
+      releaseTrap();
+      releaseTrap = null;
+    }
+    if (restoreFocus) {
+      menuToggle.focus();
+    }
+  }
+
+  function openMobileMenu() {
+    if (!mobilePanel || !mobileBackdrop || !menuToggle) return;
+    mobileBackdrop.hidden = false;
+    mobilePanel.hidden = false;
+    menuToggle.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+
+    const focusable = getFocusable(mobilePanel);
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+
+    const onKeydown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeMobileMenu(true);
+        return;
+      }
+      if (event.key !== 'Tab' || focusable.length === 0) return;
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', onKeydown);
+    releaseTrap = () => document.removeEventListener('keydown', onKeydown);
+
+    if (menuClose) {
+      menuClose.focus();
+    } else if (first) {
+      first.focus();
+    }
+  }
+
+  menuToggle?.addEventListener('click', () => {
+    if (mobilePanel?.hidden) {
+      openMobileMenu();
+    } else {
+      closeMobileMenu(true);
+    }
+  });
+
+  menuClose?.addEventListener('click', () => closeMobileMenu(true));
+  mobileBackdrop?.addEventListener('click', () => closeMobileMenu(true));
+
+  mobilePanel?.querySelectorAll('a[href]').forEach((link) => {
+    link.addEventListener('click', () => {
+      closeMobileMenu(false);
+    });
+  });
+
+  const desktopQuery = window.matchMedia('(min-width: 1024px)');
+  desktopQuery.addEventListener('change', (event) => {
+    if (event.matches) {
+      closeMobileMenu(false);
+    }
+  });
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background-color: var(--surface);
+    border-bottom: 1px solid var(--border);
+    transition: background-color var(--motion-base, 200ms) var(--ease-desk, cubic-bezier(0.2, 0, 0, 1)),
+      border-color var(--motion-base, 200ms) var(--ease-desk, cubic-bezier(0.2, 0, 0, 1));
+  }
+
+  .header-inner {
+    max-width: 75rem;
+    margin-inline: auto;
+    padding: 0.5rem 0.75rem;
+    min-height: 4rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .brand-wordmark {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 0.25rem;
+    font-family: var(--font-serif);
+    font-size: clamp(1.25rem, 2.2vw, 1.625rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--text);
+    text-decoration: none;
+    border-radius: var(--radius-control);
+    flex-shrink: 0;
+  }
+
+  .brand-wordmark:hover {
+    color: var(--accent);
+  }
+
+  .desktop-nav {
+    display: none;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+
+  .theme-toggle,
+  .mobile-menu-toggle,
+  .mobile-menu-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 0.625rem;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--text);
+    background-color: var(--surface);
+    border: 1px solid var(--control-border);
+    border-radius: var(--radius-control);
+    cursor: pointer;
+    transition: background-color var(--motion-fast, 120ms) var(--ease-desk, cubic-bezier(0.2, 0, 0, 1)),
+      border-color var(--motion-fast, 120ms) var(--ease-desk, cubic-bezier(0.2, 0, 0, 1)),
+      color var(--motion-fast, 120ms) var(--ease-desk, cubic-bezier(0.2, 0, 0, 1));
+  }
+
+  .theme-toggle:hover,
+  .mobile-menu-toggle:hover,
+  .mobile-menu-close:hover {
+    background-color: var(--bg);
+    border-color: var(--text);
+  }
+
+  .theme-toggle:active,
+  .mobile-menu-toggle:active,
+  .mobile-menu-close:active {
+    transform: translateY(1px);
+  }
+
+  .theme-icon-moon {
+    display: none;
+  }
+
+  :global(html[data-theme='dark']) .theme-icon-sun {
+    display: none;
+  }
+
+  :global(html[data-theme='dark']) .theme-icon-moon {
+    display: block;
+  }
+
+  .nav-cta {
+    display: none;
+  }
+
+  .mobile-nav-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background-color: rgba(16, 24, 40, 0.56);
+  }
+
+  .mobile-nav-backdrop[hidden] {
+    display: none;
+  }
+
+  .mobile-nav-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 70;
+    width: min(22rem, 100%);
+    background-color: var(--surface);
+    border-left: 1px solid var(--border);
+    box-shadow: var(--shadow-floating);
+    display: flex;
+    flex-direction: column;
+    padding: 1rem 1.25rem 1.5rem;
+    overflow-y: auto;
+  }
+
+  .mobile-nav-panel[hidden] {
+    display: none;
+  }
+
+  .mobile-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.875rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .mobile-panel-brand {
+    font-family: var(--font-serif);
+    font-size: 1.375rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .mobile-nav {
+    margin-top: 0.5rem;
+  }
+
+  .mobile-nav-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .mobile-nav-link {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0.625rem 0.25rem;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--text);
+    text-decoration: none;
+    border-bottom: 1px solid var(--border);
+    transition: color var(--motion-fast, 120ms) var(--ease-desk, cubic-bezier(0.2, 0, 0, 1));
+  }
+
+  .mobile-nav-link:hover {
+    color: var(--accent);
+  }
+
+  .mobile-panel-footer {
+    margin-top: 1.5rem;
+  }
+
+  .mobile-nav-cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 48px;
+    padding: 0.75rem 1rem;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--on-accent);
+    background-color: var(--accent);
+    border-radius: var(--radius-control);
+    text-decoration: none;
+    transition: opacity var(--motion-fast, 120ms) var(--ease-desk, cubic-bezier(0.2, 0, 0, 1));
+  }
+
+  .mobile-nav-cta:hover {
+    opacity: 0.92;
+  }
+
+  @media (min-width: 640px) {
+    .header-inner {
+      padding-inline: 1.5rem;
+      gap: 0.75rem;
+    }
+
+    .theme-toggle,
+    .mobile-menu-toggle,
+    .mobile-menu-close {
+      gap: 0.4375rem;
+      padding: 0 0.75rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .header-inner {
+      padding: 0.625rem 2rem;
+      gap: 1.25rem;
+    }
+
+    .desktop-nav {
+      display: block;
+    }
+
+    .nav-list {
+      display: flex;
+      align-items: center;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      gap: 0.25rem;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 0.75rem;
+      font-family: var(--font-sans);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--muted);
+      text-decoration: none;
+      border-radius: var(--radius-control);
+      white-space: nowrap;
+      transition: color var(--motion-fast, 120ms) var(--ease-desk, cubic-bezier(0.2, 0, 0, 1)),
+        background-color var(--motion-fast, 120ms) var(--ease-desk, cubic-bezier(0.2, 0, 0, 1));
+    }
+
+    .nav-link:hover {
+      color: var(--text);
+      background-color: var(--bg);
+    }
+
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 1rem;
+      font-family: var(--font-sans);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--on-accent);
+      background-color: var(--accent);
+      border-radius: var(--radius-control);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: opacity var(--motion-fast, 120ms) var(--ease-desk, cubic-bezier(0.2, 0, 0, 1)),
+        transform var(--motion-fast, 120ms) var(--ease-desk, cubic-bezier(0.2, 0, 0, 1));
+    }
+
+    .nav-cta:hover {
+      opacity: 0.92;
+    }
+
+    .nav-cta:active {
+      transform: translateY(1px);
+    }
+
+    .mobile-menu-toggle {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site-header,
+    .theme-toggle,
+    .mobile-menu-toggle,
+    .mobile-menu-close,
+    .nav-link,
+    .nav-cta,
+    .mobile-nav-link,
+    .mobile-nav-cta {
+      transition: none;
+    }
+
+    .theme-toggle:active,
+    .mobile-menu-toggle:active,
+    .mobile-menu-close:active,
+    .nav-cta:active {
+      transform: none;
+    }
+  }
+</style>
