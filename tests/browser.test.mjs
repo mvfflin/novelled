@@ -1,0 +1,262 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { chromium } from "playwright-core";
+import { advanceWeek, approve, base, gemini, setRole } from "./server.mjs";
+
+test("write, preview, submit, sign in again and moderate in Chrome", async t => {
+  const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || "chrome" });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ baseURL: base, reducedMotion: "reduce" });
+  page.setDefaultTimeout(5000);
+  const errors = [];
+  page.on("pageerror", e => errors.push(e.message));
+  let expectingGeminiFailure = false;
+  page.on("console", m => {
+    if (m.type() !== "error") return;
+    if (expectingGeminiFailure && m.location().url === base + "/api/stories" && /status of 503/.test(m.text())) return;
+    errors.push(m.text());
+  });
+  const el = selector => page.locator(selector);
+  const click = selector => el(selector).click();
+  const text = selector => el(selector).innerText();
+  const press = key => page.keyboard.press(key);
+  const name = "uji_pembaca";
+  await page.route("**/api/auth/google**", async route => {
+    const response = await route.fetch({ maxRedirects: 0 });
+    await route.fulfill({ response, headers: { ...response.headers(), location: approve(response.headers().location, name) } });
+  });
+  const checkScreen = async selector => {
+    await page.waitForFunction(sel => {
+      const rect = document.querySelector(sel).getBoundingClientRect();
+      return rect.left === 0 && rect.top === 0 && rect.width === innerWidth && rect.height === innerHeight;
+    }, selector);
+  };
+  const size = async width => {
+    await page.setViewportSize({ width, height: 860 });
+    await page.evaluate(() => document.fonts.ready);
+    const overflow = await page.evaluate(() =>
+      [...document.querySelectorAll("header a, header button, .workspace *, .faq-section *, footer a")]
+        .filter(item => item.getBoundingClientRect().right > innerWidth + 1 && item.clientWidth > 0)
+        .map(item => item.id || item.tagName));
+    assert.deepEqual(overflow, [], `overflow at ${width} on ${page.url()} (${overflow})`);
+  };
+  const faq = async () => {
+    const questions = el(".faq-item");
+    for (const item of await questions.all()) {
+      const toggle = item.locator("summary");
+      await toggle.click();
+      assert.ok(await item.locator(".faq-answer").isVisible());
+      await toggle.click();
+    }
+    return el(".faq-list").textContent();
+  };
+  const navigate = async (selector, path) => {
+    await click(selector);
+    await page.waitForURL(path);
+  };
+  await page.goto("/");
+  const questions = await faq();
+  await click(".hero-actions .btn-secondary");
+  await page.waitForURL("**/#meja-sunting");
+  await click("#desk-toggle-focus");
+  await checkScreen("#desk-frame");
+  assert.equal(await el("#desk-frame").getAttribute("data-focus"), "true");
+  await click("#desk-toggle-focus");
+  await click("#desk-toggle-reader");
+  await click("#desk-preview-mobile");
+  assert.equal(await el("#desk-reader-stage").getAttribute("data-preview-width"), "mobile");
+  await click("#desk-preview-desktop");
+  await click("#desk-exit-reader");
+  await click("#conflict-pick-b");
+  assert.equal(await el("#conflict-pick-b").getAttribute("aria-pressed"), "true");
+  await click("#conflict-pick-a");
+  await click("#conflict-history-toggle");
+  await click("#conflict-restore-initial");
+  await click("#waitlist-submit");
+  assert.ok(await el("#waitlist-error-summary").isVisible());
+  await el("#waitlist-name").fill("Uji");
+  await el("#waitlist-email").fill("uji@example.com");
+  await click("#waitlist-submit");
+  await click("#waitlist-edit-btn");
+  await click("#waitlist-submit");
+  await click("#waitlist-cancel-btn");
+  assert.equal(await el("#waitlist-email").inputValue(), "");
+  await navigate(".nav-cta", "/editor");
+  assert.equal(await faq(), questions);
+  for (const width of [320, 375, 640, 768, 1024, 1366]) {
+    await size(width);
+    assert.ok(await el(".tools").evaluate(node => node.clientHeight < 75));
+  }
+  await click("#theme-toggle");
+  assert.equal(await el("html").getAttribute("data-theme"), "dark");
+  await click("#theme-toggle");
+  await click("#publish");
+  await page.waitForFunction(() => document.getElementById("invalid").innerText.includes("judul"));
+  assert.match(await text("#invalid"), /judul/);
+  await el("#title").fill("Di angkot pagi itu");
+  await press("Enter");
+  await page.keyboard.type("Pagi di Bandung.");
+  await click("#publish");
+  assert.match(await text("#invalid"), /paragraf/);
+  await click("[data-command=undo]");
+  await click("[data-command=redo]");
+  await press("Control+a");
+  for (const mark of ["bold","italic","underline"]) {
+    await click(`[data-command=${mark}]`);
+    assert.equal(await el(`[data-command=${mark}]`).getAttribute("aria-pressed"), "true");
+  }
+  await press("ArrowRight");
+  await press("Enter");
+  await page.keyboard.insertText("Angkot berhenti di dekat sekolah.");
+  await press("Enter");
+  await page.keyboard.insertText("Kami pun turun.");
+  assert.equal(await text("#paragraph-count"), "3 paragraf");
+  await press("Control+s");
+  await page.reload();
+  await el("#story.ProseMirror").waitFor();
+  assert.match(await text("#story"), /Kami pun turun/);
+  await click("#focus");
+  await checkScreen("#writing");
+  assert.ok(await el(".desk aside").isHidden());
+  await press("Escape");
+  await el(".desk aside").waitFor();
+  await click("#preview");
+  assert.equal(await el("#story").getAttribute("contenteditable"), "false");
+  await click("#preview");
+  await size(320);
+  await page.evaluate(() => { Object.defineProperty(document, "fullscreenEnabled", { value: false }); });
+  await click("#focus");
+  await checkScreen("#writing");
+  await click("#focus");
+  await click("#publish");
+  await click("#close-access");
+  await click("#publish");
+  assert.equal(await el("input[type=password]").count(), 0);
+  await click("#google-login");
+  await el("#submission[open]").waitFor();
+  await size(320);
+  assert.match(await text("#submission"), /Google Gemini/);
+  assert.match(await text("#story"), /Kami pun turun/);
+  await click("#cancel");
+  await click("#publish");
+  expectingGeminiFailure = true;
+  gemini.failNext = true;
+  const failure = page.waitForResponse(r => r.url() === base + "/api/stories" && r.status() === 503);
+  await click("#confirm");
+  await failure;
+  await el("#submission .error:not(:empty)").waitFor();
+  await size(320);
+  expectingGeminiFailure = false;
+  assert.match(await text("#submission .error"), /Gemini/);
+  assert.match(await text("#story"), /Kami pun turun/);
+  await navigate("#confirm", "**/profile?sent=*");
+  await size(320);
+  assert.match(await text(".receipt"), /10 poin/);
+  assert.match(await text(".profile header"), /Penulis/);
+  assert.match(await text(".schedule"), /WIB/);
+  assert.ok((await text(".entry summary")).includes(gemini.result.description));
+  assert.ok((await text(".entry summary")).includes(gemini.result.topic));
+  await click(".entry summary");
+  await el(".entry .strong.emphasis.underlined").first().waitFor();
+  await navigate(".entry a", "**/kisah/*");
+  const path = page.url();
+  await size(320);
+  assert.match(await text("article"), /Kami pun turun/);
+  assert.ok((await text("article")).includes(gemini.result.description));
+  await click("#mobile-menu-toggle");
+  await press("Escape");
+  assert.ok(await el("#mobile-nav-panel").isHidden());
+  await click("#mobile-menu-toggle");
+  await click("#mobile-menu-close");
+  await click("#mobile-menu-toggle");
+  await navigate('.mobile-nav a[href="/profile"]', "/profile");
+  assert.equal(await faq(), questions);
+  await click("#logout");
+  await el("#google-login").waitFor();
+  await setRole(name, "moderator");
+  await click("#google-login");
+  await el("#logout").waitFor();
+  await navigate(".profile header a", "/moderation");
+  await size(320);
+  assert.ok((await text(".entry summary")).includes(gemini.result.description));
+  assert.equal(await faq(), questions);
+  const moderate = async action => {
+    await click(".entry summary");
+    await click(`[data-moderate=${action}]`);
+    await Promise.all([page.waitForEvent("load"), click("#confirm")]);
+  };
+  await moderate("hide");
+  assert.match(await text(".entry summary"), /Ditarik/);
+  assert.equal((await page.request.get(path)).status(), 404);
+  await size(1280);
+  await click("#theme-toggle");
+  await moderate("restore");
+  assert.equal((await page.request.get(path)).status(), 200);
+  await click(".entry summary");
+  await click("[data-moderate=delete]");
+  await click("#moderate button:first-child");
+  await click(".entry summary");
+  await moderate("delete");
+  assert.equal((await page.request.get(path)).status(), 404);
+  assert.match(await text(".empty"), /Belum ada/);
+  await navigate('.desktop-nav a[href="/profile"]', "/profile");
+  await navigate(".profile .primary", "/editor");
+  await el("#story").waitFor();
+  assert.equal((await text("#story")).trim(), "");
+  const author = await el("#writing").getAttribute("data-author");
+  assert.match(await text("#next-submission"), /WIB/);
+  assert.ok(await el("#publish").isDisabled());
+  await el("#title").fill("Draf sambil menunggu");
+  await el("#story.ProseMirror").waitFor();
+  assert.ok(await el("#publish").isDisabled());
+  await press("Control+s");
+  await advanceWeek(author);
+  await page.reload();
+  await el("#story.ProseMirror").waitFor();
+  assert.equal(await el("#title").inputValue(), "Draf sambil menunggu");
+  assert.ok(await el("#publish").isEnabled());
+  await el("#title").fill("Batas kata");
+  await el("#story.ProseMirror").waitFor();
+  await press("Enter");
+  await page.keyboard.insertText("satu ".repeat(450));
+  await press("Enter");
+  await page.keyboard.type("Dua.");
+  await click("#publish");
+  assert.match(await text("#invalid"), /Kurangi 1 kata/);
+  await navigate('.desktop-nav a[href="/"]', "/");
+  await size(375);
+  await navigate(".hero-actions .btn-primary", "/editor");
+  await el("#story.ProseMirror").waitFor();
+  assert.equal(await text("#word-count"), "451 / 450 kata");
+  await click("#mobile-menu-toggle");
+  await navigate('.mobile-nav a[href="#tanya-jawab"]', "**/editor#tanya-jawab");
+  for (const path of ["/ketentuan", "/privasi"]) {
+    await navigate(`.footer-nav a[href="${path}"]`, path);
+    await click("#doc-theme-toggle");
+    await navigate(".doc-back-link", "/");
+    await click("#mobile-menu-toggle");
+    await navigate(".mobile-nav-cta", "/editor");
+  }
+  for (let i = 0; i < 13; i++) {
+    if (i > 0) await advanceWeek(author);
+    const story = { title: "Uji halaman " + i, paragraphs: [[{ text: "Pagi." }], [{ text: "Sore." }]] };
+    const posted = await page.request.post("/api/stories", {
+      headers: { origin: base }, data: { id: randomUUID(), author, story },
+    });
+    assert.ok(posted.ok());
+  }
+  await navigate('.footer-nav a[href="/profile"]', "/profile");
+  assert.match(await text(".profile header"), /Moderator\s*·\s*Penulis/);
+  await navigate('.pages a[href="?page=2"]', "/profile?page=2");
+  assert.equal(await el(".entry").count(), 1);
+  await navigate('.pages a[href="?page=1"]', "/profile?page=1");
+  assert.equal(await el(".entry").count(), 12);
+  await size(1280);
+  await navigate('.desktop-nav a[href="/moderation"]', "/moderation");
+  await navigate('.pages a[href="?page=2"]', "/moderation?page=2");
+  await navigate('.pages a[href="?page=1"]', "/moderation?page=1");
+  await navigate('.desktop-nav a[href="/editor"]', "/editor");
+  await navigate(".brand-wordmark", "/");
+  assert.deepEqual(errors, []);
+});
