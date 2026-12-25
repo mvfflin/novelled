@@ -1,23 +1,477 @@
+---
+import "../styles/globals.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+  docPage?: "ketentuan" | "privasi";
+}
+
+const {
+  title = "Novelled. | Ceritamu seharga novel.",
+  description = "Ceritamu seharga novel. Ruang sunting berbahasa Indonesia untuk menulis, mengulas, dan menerbitkan tulisan tanpa gangguan.",
+  docPage,
+} = Astro.props;
+---
+
 <!doctype html>
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
-	</head>
-	<body>
-		<slot />
-	</body>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="generator" content={Astro.generator} />
+    <link
+      rel="preload"
+      href="/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/source-serif-4-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    {/* Set theme synchronously before first paint to prevent light/dark flash */}
+    <script is:inline>
+      (() => {
+        let theme = "light";
+        try {
+          const saved = localStorage.getItem("novelled-theme");
+          if (saved === "light" || saved === "dark") {
+            theme = saved;
+          } else if (
+            window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches
+          ) {
+            theme = "dark";
+          }
+        } catch {
+          if (
+            window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches
+          ) {
+            theme = "dark";
+          }
+        }
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Langsung ke isi utama</a>
+
+    {
+      docPage ? (
+        <div class="doc-shell">
+          <header class="doc-header">
+            <div class="doc-inner doc-header-row">
+              <a href="/" class="doc-wordmark">
+                Novelled.
+              </a>
+              <nav aria-label="Navigasi dokumen" class="doc-nav">
+                <a href="/" class="doc-nav-link">
+                  Kembali ke beranda
+                </a>
+                <a
+                  href="/ketentuan"
+                  class="doc-nav-link"
+                  aria-current={docPage === "ketentuan" ? "page" : undefined}
+                >
+                  Ketentuan
+                </a>
+                <a
+                  href="/privasi"
+                  class="doc-nav-link"
+                  aria-current={docPage === "privasi" ? "page" : undefined}
+                >
+                  Privasi
+                </a>
+                <button
+                  type="button"
+                  id="doc-theme-toggle"
+                  class="doc-theme-btn"
+                  aria-label="Ubah tema tampilan, saat ini terang"
+                  aria-pressed="false"
+                >
+                  <svg
+                    class="doc-theme-icon doc-theme-icon-sun"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.75"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+                  </svg>
+                  <svg
+                    class="doc-theme-icon doc-theme-icon-moon"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.75"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M20.35 15.35A9 9 0 0 1 8.65 3.65a9 9 0 1 0 11.7 11.7Z" />
+                  </svg>
+                  <span data-theme-label>Terang</span>
+                </button>
+              </nav>
+            </div>
+          </header>
+
+          <main id="main-content" tabindex="-1" class="doc-main">
+            <div class="doc-inner">
+              <article class="doc-sheet">
+                <slot />
+              </article>
+            </div>
+          </main>
+
+          <footer class="doc-footer">
+            <div class="doc-inner doc-footer-row">
+              <div>
+                <p class="doc-footer-brand">Novelled.</p>
+                <p class="doc-footer-tagline">
+                  Ceritamu seharga novel. Ruang sunting berbahasa Indonesia untuk
+                  penulis dan penyunting.
+                </p>
+              </div>
+              <div class="doc-footer-links">
+                <a href="/" class="doc-footer-link">
+                  Beranda
+                </a>
+                <a href="/ketentuan" class="doc-footer-link">
+                  Ketentuan Layanan
+                </a>
+                <a href="/privasi" class="doc-footer-link">
+                  Kebijakan Privasi
+                </a>
+              </div>
+            </div>
+          </footer>
+
+          <script is:inline>
+            (() => {
+              const btn = document.getElementById("doc-theme-toggle");
+              if (!btn) return;
+              const label = btn.querySelector("[data-theme-label]");
+              const sync = () => {
+                const isDark = document.documentElement.dataset.theme === "dark";
+                btn.setAttribute("aria-pressed", isDark ? "true" : "false");
+                btn.setAttribute(
+                  "aria-label",
+                  isDark
+                    ? "Ubah tema tampilan, saat ini gelap"
+                    : "Ubah tema tampilan, saat ini terang"
+                );
+                if (label) {
+                  label.textContent = isDark ? "Gelap" : "Terang";
+                }
+              };
+              sync();
+              btn.addEventListener("click", () => {
+                const current = document.documentElement.dataset.theme;
+                const next = current === "dark" ? "light" : "dark";
+                document.documentElement.dataset.theme = next;
+                try {
+                  localStorage.setItem("novelled-theme", next);
+                } catch {}
+                sync();
+              });
+            })();
+          </script>
+        </div>
+      ) : (
+        <slot />
+      )
+    }
+  </body>
 </html>
 
 <style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
+  .doc-shell {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .doc-inner {
+    width: 100%;
+    max-width: 56rem;
+    margin-inline: auto;
+    padding-inline: var(--space-4);
+  }
+
+  @media (min-width: 640px) {
+    .doc-inner {
+      padding-inline: var(--space-6);
+    }
+  }
+
+  .doc-header {
+    border-bottom: 1px solid var(--border);
+    background-color: var(--surface);
+  }
+
+  .doc-header-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    padding-block: var(--space-3);
+  }
+
+  .doc-wordmark {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: var(--space-1);
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text);
+    text-decoration: none;
+    letter-spacing: -0.01em;
+  }
+
+  .doc-wordmark:hover {
+    color: var(--accent);
+  }
+
+  .doc-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .doc-nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-control);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--text);
+    text-decoration: none;
+    transition: background-color var(--motion-fast) var(--ease-desk),
+      color var(--motion-fast) var(--ease-desk);
+  }
+
+  .doc-nav-link:hover {
+    background-color: var(--bg);
+    color: var(--accent);
+  }
+
+  .doc-nav-link[aria-current="page"] {
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.28em;
+    text-decoration-thickness: 2px;
+  }
+
+  .doc-theme-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--control-border);
+    border-radius: var(--radius-control);
+    background-color: var(--surface);
+    color: var(--text);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    transition: background-color var(--motion-fast) var(--ease-desk),
+      border-color var(--motion-fast) var(--ease-desk);
+  }
+
+  .doc-theme-btn:hover {
+    background-color: var(--bg);
+    border-color: var(--accent);
+  }
+
+  .doc-theme-icon-moon {
+    display: none;
+  }
+
+  :global(html[data-theme="dark"]) .doc-theme-icon-sun {
+    display: none;
+  }
+
+  :global(html[data-theme="dark"]) .doc-theme-icon-moon {
+    display: block;
+  }
+
+  .doc-main {
+    flex: 1;
+    padding-block: var(--space-6) var(--space-12);
+  }
+
+  @media (min-width: 768px) {
+    .doc-main {
+      padding-block: var(--space-8) var(--space-12);
+    }
+  }
+
+  .doc-sheet {
+    max-width: 68ch;
+    margin-inline: auto;
+    padding: var(--space-6) var(--space-4);
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sheet);
+  }
+
+  @media (min-width: 640px) {
+    .doc-sheet {
+      padding: var(--space-8) var(--space-12);
+    }
+  }
+
+  .doc-sheet :global(h1) {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-2xl);
+    line-height: 1.2;
+    font-weight: 700;
+  }
+
+  .doc-sheet :global(.doc-meta) {
+    margin: 0 0 var(--space-6);
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--border);
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    color: var(--muted);
+  }
+
+  .doc-sheet :global(h2) {
+    margin: var(--space-8) 0 var(--space-3);
+    font-size: var(--text-lg);
+    line-height: 1.35;
+    font-weight: 600;
+  }
+
+  .doc-sheet :global(p) {
+    margin: 0 0 var(--space-4);
+    font-family: var(--font-serif);
+    font-size: var(--text-article);
+    line-height: 1.65;
+    color: var(--text);
+  }
+
+  .doc-sheet :global(ul) {
+    margin: 0 0 var(--space-4);
+    padding-left: var(--space-6);
+    list-style-type: disc;
+  }
+
+  .doc-sheet :global(li) {
+    margin-bottom: var(--space-2);
+    font-family: var(--font-serif);
+    font-size: var(--text-article);
+    line-height: 1.65;
+    color: var(--text);
+  }
+
+  .doc-sheet :global(a) {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .doc-sheet :global(.doc-actions) {
+    margin-top: var(--space-8);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .doc-sheet :global(.doc-back-link) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-control);
+    border: 1px solid var(--control-border);
+    background-color: var(--surface);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .doc-sheet :global(.doc-back-link:hover) {
+    background-color: var(--bg);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .doc-footer {
+    border-top: 1px solid var(--border);
+    background-color: var(--surface);
+    padding-block: var(--space-6);
+  }
+
+  .doc-footer-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-4) var(--space-8);
+  }
+
+  .doc-footer-brand {
+    margin: 0 0 var(--space-1);
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .doc-footer-tagline {
+    margin: 0;
+    max-width: 44ch;
+    font-size: var(--text-sm);
+    color: var(--muted);
+  }
+
+  .doc-footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .doc-footer-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: var(--text-sm);
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
 </style>

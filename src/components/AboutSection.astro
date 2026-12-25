@@ -1,0 +1,173 @@
+---
+const principles = [
+  {
+    number: '01',
+    title: 'Teks selalu di depan',
+    description: 'Kontrol tetap tenang sampai benar-benar dibutuhkan.',
+  },
+  {
+    number: '02',
+    title: 'Tidak ada tulisan yang hilang',
+    description: 'Simpan otomatis lokal berjalan senyap dengan status yang jelas.',
+  },
+  {
+    number: '03',
+    title: 'Kecepatan di atas hiasan',
+    description: 'Efek yang memperlambat ketikan langsung dibuang.',
+  },
+  {
+    number: '04',
+    title: 'Bahasa yang lugas',
+    description: 'Setiap tombol dan penanda memakai kata sehari-hari yang langsung dipahami.',
+  },
+];
+---
+
+<section id="tentang" class="about-section" aria-labelledby="about-heading">
+  <div class="about-inner">
+    <div class="about-lead">
+      <h2 id="about-heading" class="about-heading">
+        Dibuat untuk teks yang utuh, bukan antarmuka yang ramai.
+      </h2>
+      <p class="about-narrative">
+        Di banyak pengolah kata, tombol pemformatan berebut tempat dengan kalimat yang sedang disusun. Novelled. memisahkan alur kerja menjadi dua ruang yang tertib: lembar tulis yang lapang bagi Penulis menuntaskan naskah, dan lajur tepi yang terpisah bagi Penyunting memberi catatan tanpa mengubah kalimat asli.
+      </p>
+      <p class="about-note">
+        Empat prinsip berikut menjaga meja sunting tetap tenang di ponsel biasa maupun layar kerja lebar.
+      </p>
+    </div>
+
+    <ol class="principles-ledger" aria-label="Empat prinsip perancangan Novelled.">
+      {principles.map((item) => (
+        <li class="principle-item">
+          <span class="principle-num">{item.number}</span>
+          <h3 class="principle-title">{item.title}</h3>
+          <p class="principle-desc">{item.description}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .about-section {
+    background-color: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding-block: clamp(2.75rem, 5.5vw, 4.75rem);
+  }
+
+  .about-inner {
+    max-width: 75rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(2rem, 4vw, 3.5rem);
+    align-items: start;
+  }
+
+  .about-lead {
+    max-width: 60ch;
+  }
+
+  .about-heading {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: clamp(1.75rem, 3.2vw, 2.25rem);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .about-narrative {
+    margin: 1.125rem 0 0;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--text);
+  }
+
+  .about-note {
+    margin: 0.875rem 0 0;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  .principles-ledger {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    border-top: 1px solid var(--border);
+  }
+
+  .principle-item {
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .principle-num {
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+    line-height: 1.3;
+  }
+
+  .principle-title {
+    margin: 0.4375rem 0 0;
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--text);
+  }
+
+  .principle-desc {
+    margin: 0.4375rem 0 0;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  @media (min-width: 640px) {
+    .about-inner {
+      padding-inline: 1.5rem;
+    }
+
+    .principles-ledger {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .principle-item {
+      padding: 1.5rem 0;
+    }
+
+    .principle-item:nth-child(odd) {
+      padding-right: 1.75rem;
+      border-right: 1px solid var(--border);
+    }
+
+    .principle-item:nth-child(even) {
+      padding-left: 1.75rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .about-inner {
+      padding-inline: 2rem;
+      grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+      gap: 3.5rem;
+    }
+  }
+</style>

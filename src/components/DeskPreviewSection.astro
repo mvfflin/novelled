@@ -1,0 +1,2032 @@
+---
+// Live interactive editing desk preview implementing DESIGN.md Section 3 & 5.
+---
+
+<section id="meja-sunting" class="desk-section" aria-labelledby="desk-section-heading">
+  <div class="desk-shell">
+    <div class="desk-header">
+      <div class="desk-header-copy">
+        <h2 id="desk-section-heading" class="desk-heading">Coba meja sunting langsung di sini.</h2>
+        <p class="desk-lead">
+          Sunting langsung contoh naskah di bawah ini, aktifkan Mode Fokus, beralih ke Pratinjau Pembaca, atau tambahkan dan selesaikan catatan tepi.
+        </p>
+      </div>
+      <p class="desk-shortcut-hint">
+        Pintasan papan ketik: <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>B</kbd> tebal, <kbd>I</kbd> miring, <kbd>S</kbd> simpan.
+      </p>
+    </div>
+
+    <div
+      id="desk-frame"
+      class="desk-frame"
+      data-focus="false"
+      data-mode="editor"
+      data-outline-open="true"
+      data-comments-open="true"
+    >
+      <div class="desk-topbar" role="toolbar" aria-label="Kontrol meja sunting">
+        <div class="desk-doc-meta">
+          <div class="desk-title-field">
+            <label for="desk-doc-title" class="desk-title-label">Naskah:</label>
+            <input
+              id="desk-doc-title"
+              type="text"
+              class="desk-title-input"
+              value="Malam di Pelabuhan Tua"
+              autocomplete="off"
+            />
+          </div>
+
+          <div
+            id="desk-save-badge"
+            class="desk-save-badge"
+            data-save-state="saved"
+          >
+            <svg class="desk-status-icon icon-saved" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <svg class="desk-status-icon icon-saving" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.5" />
+              <path d="M8 5V8.2L10.2 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+            <svg class="desk-status-icon icon-offline" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <rect x="2.5" y="3.5" width="11" height="9" rx="1.5" stroke="currentColor" stroke-width="1.5" />
+              <path d="M5.5 8.5L7.3 10.2L10.8 6.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span id="desk-save-status" aria-live="polite" aria-atomic="true">Tersimpan di perangkat ini</span>
+          </div>
+        </div>
+
+        <div class="desk-controls">
+          <button
+            type="button"
+            id="desk-toggle-outline"
+            class="desk-btn desk-hide-in-focus"
+            aria-pressed="true"
+            aria-controls="desk-outline-panel"
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3 4H13M3 8H10M3 12H12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+            <span>Kerangka</span>
+          </button>
+
+          <button
+            type="button"
+            id="desk-toggle-comments"
+            class="desk-btn desk-hide-in-focus"
+            aria-pressed="true"
+            aria-controls="desk-comments-panel"
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M2.5 3.5H13.5V10.5H6.5L3.5 13V10.5H2.5V3.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+            </svg>
+            <span>Komentar</span>
+            <span id="desk-comment-count" class="desk-count">2</span>
+          </button>
+
+          <button
+            type="button"
+            id="desk-toggle-focus"
+            class="desk-btn"
+            aria-pressed="false"
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M2.5 6V2.5H6M10 2.5H13.5V6M13.5 10V13.5H10M6 13.5H2.5V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span id="desk-focus-label">Mode Fokus</span>
+          </button>
+
+          <button
+            type="button"
+            id="desk-toggle-reader"
+            class="desk-btn desk-hide-in-focus"
+            aria-pressed="false"
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M1.5 8C3.2 4.8 5.4 3.5 8 3.5C10.6 3.5 12.8 4.8 14.5 8C12.8 11.2 10.6 12.5 8 12.5C5.4 12.5 3.2 11.2 1.5 8Z" stroke="currentColor" stroke-width="1.5" />
+              <circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.5" />
+            </svg>
+            <span>Pratinjau Pembaca</span>
+          </button>
+
+          <button
+            type="button"
+            id="desk-reset-btn"
+            class="desk-btn desk-btn-quiet desk-hide-in-focus"
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3.5 6.5C4.2 4.3 6.2 3 8.5 3C11.3 3 13.5 5.2 13.5 8C13.5 10.8 11.3 13 8.5 13C6.5 13 4.8 11.9 4 10.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+              <path d="M3.5 3.5V6.5H6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>Pulihkan Naskah Awal</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="desk-reader-bar" class="desk-reader-bar" hidden>
+        <div class="desk-reader-info">
+          <strong class="desk-reader-tag">Pratinjau Pembaca</strong>
+          <span id="desk-reader-meta" class="desk-reader-meta">Estimasi waktu baca 2 menit</span>
+        </div>
+        <div class="desk-reader-actions">
+          <div class="desk-width-switch" role="group" aria-label="Ukuran layar pratinjau">
+            <button type="button" id="desk-preview-desktop" class="desk-btn desk-btn-compact" aria-pressed="true">
+              Desktop
+            </button>
+            <button type="button" id="desk-preview-mobile" class="desk-btn desk-btn-compact" aria-pressed="false">
+              Ponsel
+            </button>
+          </div>
+          <button type="button" id="desk-exit-reader" class="desk-btn desk-btn-primary">
+            Kembali ke Editor
+          </button>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        id="desk-drawer-backdrop"
+        class="desk-drawer-backdrop"
+        tabindex="-1"
+        aria-label="Tutup panel samping"
+        hidden
+      ></button>
+
+      <div class="desk-workspace">
+        <aside
+          id="desk-outline-panel"
+          class="desk-sidebar desk-outline-panel"
+          aria-labelledby="desk-outline-heading"
+        >
+          <div class="desk-panel-head">
+            <h3 id="desk-outline-heading" class="desk-panel-title">Kerangka</h3>
+            <button
+              type="button"
+              id="desk-close-outline"
+              class="desk-close-btn"
+              aria-label="Tutup panel kerangka"
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              </svg>
+            </button>
+          </div>
+          <p class="desk-panel-sub">Klik subjudul untuk melompat ke bagian naskah.</p>
+          <nav aria-label="Kerangka subjudul naskah">
+            <ul id="desk-outline-list" class="desk-outline-list"></ul>
+          </nav>
+        </aside>
+
+        <div class="desk-center">
+          <div id="desk-editor-stage" class="desk-editor-stage">
+            <div class="desk-sheet">
+              <div class="desk-sheet-meta">
+                <span>Lembar sunting</span>
+                <span id="desk-word-count">0 kata</span>
+              </div>
+
+              <div
+                id="desk-editor"
+                class="desk-sheet-body"
+                contenteditable="true"
+                role="textbox"
+                aria-multiline="true"
+                aria-label="Area isi naskah"
+                spellcheck="true"
+              ></div>
+
+              <div id="desk-format-bar" class="desk-format-bar" role="toolbar" aria-label="Pemformatan teks">
+                <button type="button" id="desk-fmt-bold" class="desk-fmt-btn" aria-label="Tebal (Ctrl atau Cmd + B)">
+                  <span class="desk-fmt-glyph desk-fmt-b" aria-hidden="true">B</span>
+                  <span>Tebal</span>
+                </button>
+                <button type="button" id="desk-fmt-italic" class="desk-fmt-btn" aria-label="Miring (Ctrl atau Cmd + I)">
+                  <span class="desk-fmt-glyph desk-fmt-i" aria-hidden="true">I</span>
+                  <span>Miring</span>
+                </button>
+                <button type="button" id="desk-fmt-h2" class="desk-fmt-btn" aria-label="Jadikan Subjudul">
+                  <span class="desk-fmt-glyph" aria-hidden="true">H2</span>
+                  <span>Subjudul</span>
+                </button>
+                <button type="button" id="desk-fmt-quote" class="desk-fmt-btn" aria-label="Sisipkan Kutipan">
+                  <span class="desk-fmt-glyph" aria-hidden="true">&ldquo;&rdquo;</span>
+                  <span>Sisipkan Kutipan</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="desk-reader-stage" class="desk-reader-stage" data-preview-width="desktop" hidden>
+            <article class="desk-reader-sheet" aria-labelledby="desk-reader-title">
+              <header class="desk-reader-article-head">
+                <h3 id="desk-reader-title" class="desk-reader-title">Malam di Pelabuhan Tua</h3>
+                <p id="desk-reader-byline" class="desk-reader-byline">
+                  Pratinjau terbitan statis · Estimasi waktu baca 2 menit
+                </p>
+              </header>
+              <div id="desk-reader-body" class="desk-sheet-body desk-reader-body"></div>
+            </article>
+          </div>
+        </div>
+
+        <aside
+          id="desk-comments-panel"
+          class="desk-sidebar desk-comments-panel"
+          aria-labelledby="desk-comments-heading"
+        >
+          <div class="desk-panel-head">
+            <h3 id="desk-comments-heading" class="desk-panel-title">Komentar</h3>
+            <button
+              type="button"
+              id="desk-close-comments"
+              class="desk-close-btn"
+              aria-label="Tutup panel komentar"
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              </svg>
+            </button>
+          </div>
+
+          <div id="desk-comment-feedback" class="desk-undo-notice" role="status" aria-live="polite" hidden>
+            <span id="desk-comment-feedback-text">Catatan ditandai selesai.</span>
+            <button type="button" id="desk-undo-resolve" class="desk-undo-btn">Urungkan</button>
+          </div>
+
+          <div id="desk-comments-list" class="desk-comments-list"></div>
+
+          <div id="desk-comments-empty" class="desk-comments-empty" hidden>
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.5" />
+              <path d="M6.8 10.2L9 12.4L13.5 7.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <p>Belum ada catatan penyunting yang terbuka. Semua masukan sudah ditandai selesai.</p>
+          </div>
+
+          <form id="desk-comment-form" class="desk-comment-form" novalidate>
+            <label for="desk-comment-input" class="desk-comment-label">
+              Tambah catatan penyunting
+            </label>
+            <p id="desk-selection-hint" class="desk-selection-hint">
+              Catatan umum pada naskah (blok teks di lembar untuk menautkan kutipan).
+            </p>
+            <textarea
+              id="desk-comment-input"
+              class="desk-comment-input"
+              rows="3"
+              placeholder="Tulis masukan singkat untuk bagian ini..."
+            ></textarea>
+            <div id="desk-comment-error" class="desk-comment-error" role="alert" hidden>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M8 2.2L14.2 13.2H1.8L8 2.2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+                <path d="M8 6.2V9.2M8 11.4H8.01" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+              </svg>
+              <span>Isi catatan terlebih dahulu sebelum menyimpan.</span>
+            </div>
+            <button type="submit" id="desk-comment-submit" class="desk-btn desk-btn-primary desk-comment-submit">
+              Tambah Catatan
+            </button>
+          </form>
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .desk-section {
+    background-color: var(--bg);
+    color: var(--text);
+    padding: clamp(3rem, 6vw, 5.5rem) 0;
+  }
+
+  .desk-shell {
+    width: 100%;
+    max-width: 75rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .desk-shell {
+      padding-inline: 1.5rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .desk-shell {
+      padding-inline: 2rem;
+    }
+  }
+
+  .desk-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  .desk-header-copy {
+    max-width: 44rem;
+  }
+
+  .desk-heading {
+    font-family: var(--font-serif);
+    font-size: clamp(1.5rem, 2.8vw, 2.25rem);
+    line-height: 1.2;
+    font-weight: 600;
+    color: var(--text);
+    margin: 0 0 0.625rem 0;
+  }
+
+  .desk-lead {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .desk-shortcut-hint {
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .desk-shortcut-hint kbd {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    padding: 0.125rem 0.375rem;
+    border: 1px solid var(--control-border);
+    border-radius: var(--radius-control);
+    background-color: var(--surface);
+    color: var(--text);
+  }
+
+  .desk-frame {
+    background-color: var(--bg);
+    border: 1px solid var(--control-border);
+    border-radius: var(--radius-sheet);
+    overflow: clip;
+  }
+
+  .desk-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    padding: 0.75rem 1rem;
+    background-color: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .desk-doc-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.625rem 1rem;
+    min-width: 0;
+    flex: 1 1 16rem;
+  }
+
+  .desk-title-field {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    flex: 1 1 14rem;
+  }
+
+  .desk-title-label {
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+
+  .desk-title-input {
+    font-family: var(--font-serif);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text);
+    background-color: var(--bg);
+    border: 1px solid var(--control-border);
+    border-radius: var(--radius-control);
+    padding: 0.5rem 0.625rem;
+    min-height: 44px;
+    width: 100%;
+    min-width: 0;
+    transition: border-color var(--motion-fast) var(--ease-desk);
+  }
+
+  .desk-title-input:hover {
+    border-color: var(--accent);
+  }
+
+  .desk-save-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--success);
+    flex-shrink: 0;
+  }
+
+  .desk-save-badge[data-save-state="saving"] {
+    color: var(--muted);
+  }
+
+  .desk-save-badge[data-save-state="offline"] {
+    color: var(--accent);
+  }
+
+  .desk-status-icon {
+    display: none;
+    flex-shrink: 0;
+  }
+
+  .desk-save-badge[data-save-state="saved"] .icon-saved,
+  .desk-save-badge[data-save-state="saving"] .icon-saving,
+  .desk-save-badge[data-save-state="offline"] .icon-offline {
+    display: block;
+  }
+
+  .desk-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .desk-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4375rem;
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--text);
+    background-color: var(--surface);
+    border: 1px solid var(--control-border);
+    border-radius: var(--radius-control);
+    transition: background-color var(--motion-fast) var(--ease-desk),
+      border-color var(--motion-fast) var(--ease-desk),
+      color var(--motion-fast) var(--ease-desk);
+  }
+
+  .desk-btn:hover {
+    border-color: var(--accent);
+    background-color: var(--bg);
+  }
+
+  .desk-btn:active {
+    transform: translateY(1px);
+  }
+
+  .desk-btn[aria-pressed="true"] {
+    background-color: var(--accent);
+    color: var(--on-accent);
+    border-color: var(--accent);
+  }
+
+  .desk-btn-primary {
+    background-color: var(--accent);
+    color: var(--on-accent);
+    border-color: var(--accent);
+  }
+
+  .desk-btn-primary:hover {
+    filter: brightness(0.92);
+    background-color: var(--accent);
+  }
+
+  .desk-btn-quiet {
+    color: var(--muted);
+  }
+
+  .desk-btn-quiet:hover {
+    color: var(--text);
+  }
+
+  .desk-btn-compact {
+    padding: 0.5rem 0.75rem;
+  }
+
+  .desk-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.375rem;
+    height: 1.375rem;
+    padding-inline: 0.375rem;
+    font-size: 0.875rem;
+    line-height: 1;
+    border-radius: var(--radius-control);
+    background-color: var(--mark);
+    color: var(--text);
+  }
+
+  .desk-btn[aria-pressed="true"] .desk-count {
+    background-color: var(--surface);
+    color: var(--text);
+  }
+
+  .desk-frame[data-focus="true"] .desk-hide-in-focus,
+  .desk-frame[data-focus="true"] .desk-format-bar,
+  .desk-frame[data-focus="true"] .desk-sidebar {
+    display: none;
+  }
+
+  .desk-reader-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    padding: 0.75rem 1rem;
+    background-color: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .desk-reader-bar[hidden] {
+    display: none;
+  }
+
+  .desk-reader-info {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.875rem;
+  }
+
+  .desk-reader-tag {
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .desk-reader-meta {
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  .desk-reader-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .desk-width-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .desk-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 30rem;
+    background-color: var(--bg);
+  }
+
+  .desk-sidebar {
+    background-color: var(--surface);
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+  }
+
+  .desk-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-bottom: 0.625rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .desk-panel-title {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-weight: 700;
+    margin: 0;
+    color: var(--text);
+  }
+
+  .desk-panel-sub {
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .desk-close-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    background-color: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--control-border);
+    border-radius: var(--radius-control);
+  }
+
+  .desk-close-btn:hover {
+    border-color: var(--accent);
+  }
+
+  .desk-outline-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+
+  .desk-outline-list :global(button) {
+    width: 100%;
+    min-height: 44px;
+    text-align: left;
+    padding: 0.5rem 0.625rem;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: var(--text);
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    transition: background-color var(--motion-fast) var(--ease-desk),
+      border-color var(--motion-fast) var(--ease-desk);
+  }
+
+  .desk-outline-list :global(button:hover) {
+    background-color: var(--bg);
+    border-color: var(--border);
+    color: var(--accent);
+  }
+
+  .desk-outline-list :global(.desk-outline-empty) {
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    color: var(--muted);
+    margin: 0;
+    padding: 0.25rem 0;
+  }
+
+  .desk-center {
+    padding: clamp(0.75rem, 2vw, 1.75rem);
+    min-width: 0;
+  }
+
+  .desk-editor-stage[hidden],
+  .desk-reader-stage[hidden] {
+    display: none;
+  }
+
+  .desk-sheet {
+    max-width: 68ch;
+    margin-inline: auto;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sheet);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .desk-sheet-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem clamp(1rem, 3vw, 2.25rem);
+    border-bottom: 1px solid var(--border);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  .desk-sheet-body {
+    padding: clamp(1.125rem, 3vw, 2.25rem);
+    font-family: var(--font-serif);
+    font-size: 1.125rem;
+    line-height: 1.65;
+    text-align: left;
+    color: var(--text);
+    min-height: 22rem;
+    overflow-wrap: break-word;
+  }
+
+  .desk-sheet-body:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  .desk-sheet-body :global(h3) {
+    font-family: var(--font-serif);
+    font-size: clamp(1.25rem, 2vw, 1.5rem);
+    line-height: 1.3;
+    font-weight: 600;
+    margin: 1.5rem 0 0.625rem 0;
+    color: var(--text);
+  }
+
+  .desk-sheet-body :global(h3:first-child) {
+    margin-top: 0;
+  }
+
+  .desk-sheet-body :global(p) {
+    margin: 0 0 1rem 0;
+  }
+
+  .desk-sheet-body :global(p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .desk-sheet-body :global(blockquote) {
+    margin: 1.25rem 0;
+    padding: 0.375rem 0 0.375rem 1rem;
+    border-left: 3px solid var(--accent);
+    font-style: italic;
+    color: var(--text);
+  }
+
+  .desk-sheet-body :global(mark.desk-mark) {
+    background-color: var(--mark);
+    color: var(--text);
+    padding: 0.0625rem 0.2rem;
+    border-radius: 2px;
+  }
+
+  .desk-sheet-body :global(mark.desk-mark-flash),
+  .desk-sheet-body :global(.desk-heading-flash) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .desk-format-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem clamp(0.75rem, 2.5vw, 1.5rem);
+    background-color: var(--surface);
+    border-top: 1px solid var(--border);
+  }
+
+  .desk-fmt-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text);
+    background-color: var(--bg);
+    border: 1px solid var(--control-border);
+    border-radius: var(--radius-control);
+    transition: border-color var(--motion-fast) var(--ease-desk),
+      background-color var(--motion-fast) var(--ease-desk);
+  }
+
+  .desk-fmt-btn:hover {
+    border-color: var(--accent);
+  }
+
+  .desk-fmt-glyph {
+    font-family: var(--font-serif);
+    font-size: 0.9375rem;
+    color: var(--accent);
+  }
+
+  .desk-fmt-b {
+    font-weight: 700;
+  }
+
+  .desk-fmt-i {
+    font-style: italic;
+  }
+
+  .desk-reader-stage {
+    display: flex;
+    justify-content: center;
+  }
+
+  .desk-reader-sheet {
+    width: 100%;
+    max-width: 68ch;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sheet);
+  }
+
+  .desk-reader-stage[data-preview-width="mobile"] .desk-reader-sheet {
+    max-width: 375px;
+  }
+
+  .desk-reader-article-head {
+    padding: clamp(1.25rem, 3vw, 2.25rem) clamp(1rem, 3vw, 2.25rem) 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .desk-reader-title {
+    font-family: var(--font-serif);
+    font-size: clamp(1.5rem, 2.8vw, 2rem);
+    line-height: 1.25;
+    font-weight: 600;
+    color: var(--text);
+    margin: 0 0 0.5rem 0;
+  }
+
+  .desk-reader-byline {
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .desk-reader-body {
+    min-height: 16rem;
+  }
+
+  .desk-comments-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .desk-comments-list :global(.desk-comment-card) {
+    background-color: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    padding: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .desk-comments-list :global(.desk-comment-author) {
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--text);
+    margin: 0;
+  }
+
+  .desk-comments-list :global(.desk-comment-quote-btn) {
+    text-align: left;
+    font-family: var(--font-serif);
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--text);
+    background-color: var(--mark);
+    border: 1px solid var(--control-border);
+    border-radius: 2px;
+    padding: 0.375rem 0.5rem;
+    min-height: 44px;
+  }
+
+  .desk-comments-list :global(.desk-comment-quote-btn:hover) {
+    border-color: var(--accent);
+  }
+
+  .desk-comments-list :global(.desk-comment-body) {
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--text);
+    margin: 0;
+  }
+
+  .desk-comments-list :global(.desk-resolve-btn) {
+    align-self: flex-start;
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--accent);
+    background-color: var(--surface);
+    border: 1px solid var(--control-border);
+    border-radius: var(--radius-control);
+    transition: background-color var(--motion-fast) var(--ease-desk),
+      border-color var(--motion-fast) var(--ease-desk);
+  }
+
+  .desk-comments-list :global(.desk-resolve-btn:hover) {
+    border-color: var(--accent);
+    background-color: var(--bg);
+  }
+
+  .desk-undo-notice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid var(--success);
+    border-radius: var(--radius-control);
+    background-color: var(--bg);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    color: var(--success);
+  }
+
+  .desk-undo-notice[hidden] {
+    display: none;
+  }
+
+  .desk-undo-btn {
+    min-height: 44px;
+    padding: 0.375rem 0.75rem;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--text);
+    background-color: var(--surface);
+    border: 1px solid var(--control-border);
+    border-radius: var(--radius-control);
+  }
+
+  .desk-comments-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 1rem;
+    background-color: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    color: var(--success);
+  }
+
+  .desk-comments-empty[hidden] {
+    display: none;
+  }
+
+  .desk-comments-empty p {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--text);
+  }
+
+  .desk-comment-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .desk-comment-label {
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .desk-selection-hint {
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .desk-comment-input {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--text);
+    background-color: var(--bg);
+    border: 1px solid var(--control-border);
+    border-radius: var(--radius-control);
+    padding: 0.625rem 0.75rem;
+    width: 100%;
+    resize: vertical;
+  }
+
+  .desk-comment-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.375rem;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: var(--danger);
+  }
+
+  .desk-comment-error[hidden] {
+    display: none;
+  }
+
+  .desk-comment-error svg {
+    flex-shrink: 0;
+    margin-top: 0.125rem;
+  }
+
+  .desk-comment-submit {
+    width: 100%;
+  }
+
+  .desk-drawer-backdrop {
+    display: none;
+  }
+
+  /* Desktop >= 1024px: 3-column Outline | Writing Sheet | Comments grid */
+  @media (min-width: 1024px) {
+    .desk-close-btn {
+      display: none;
+    }
+
+    .desk-outline-panel {
+      border-right: 1px solid var(--border);
+    }
+
+    .desk-comments-panel {
+      border-left: 1px solid var(--border);
+    }
+
+    .desk-frame[data-outline-open="true"][data-comments-open="true"] .desk-workspace {
+      grid-template-columns: 220px minmax(0, 1fr) 300px;
+    }
+
+    .desk-frame[data-outline-open="true"][data-comments-open="false"] .desk-workspace {
+      grid-template-columns: 220px minmax(0, 1fr);
+    }
+
+    .desk-frame[data-outline-open="false"][data-comments-open="true"] .desk-workspace {
+      grid-template-columns: minmax(0, 1fr) 300px;
+    }
+
+    .desk-frame[data-outline-open="false"][data-comments-open="false"] .desk-workspace,
+    .desk-frame[data-focus="true"] .desk-workspace,
+    .desk-frame[data-mode="reader"] .desk-workspace {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .desk-frame[data-outline-open="false"] .desk-outline-panel,
+    .desk-frame[data-comments-open="false"] .desk-comments-panel,
+    .desk-frame[data-mode="reader"] .desk-sidebar {
+      display: none;
+    }
+  }
+
+  /* Tablet and mobile < 1024px: 1-column sheet with slide drawers and bottom touch bar */
+  @media (max-width: 1023px) {
+    .desk-drawer-backdrop:not([hidden]) {
+      display: block;
+      position: fixed;
+      inset: 0;
+      border: 0;
+      padding: 0;
+      margin: 0;
+      background-color: rgba(16, 24, 40, 0.52);
+      z-index: 50;
+    }
+
+    .desk-sidebar {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      width: min(90vw, 340px);
+      z-index: 60;
+      overflow-y: auto;
+      box-shadow: var(--shadow-floating);
+      transition: transform var(--motion-slow) var(--ease-desk);
+    }
+
+    .desk-outline-panel {
+      left: 0;
+      border-right: 1px solid var(--border);
+      transform: translateX(-105%);
+    }
+
+    .desk-comments-panel {
+      right: 0;
+      border-left: 1px solid var(--border);
+      transform: translateX(105%);
+    }
+
+    .desk-frame[data-outline-open="true"] .desk-outline-panel {
+      transform: translateX(0);
+    }
+
+    .desk-frame[data-comments-open="true"] .desk-comments-panel {
+      transform: translateX(0);
+    }
+
+    .desk-sidebar[hidden] {
+      display: none;
+    }
+
+    .desk-format-bar {
+      position: sticky;
+      bottom: 0;
+      z-index: 10;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .desk-sidebar,
+    .desk-btn,
+    .desk-fmt-btn,
+    .desk-title-input {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const STORAGE_KEY = 'novelled-desk-preview-v1';
+  const DEFAULT_TITLE = 'Malam di Pelabuhan Tua';
+
+  const DEFAULT_BODY_HTML = [
+    '<h3>Lampu di Ujung Dermaga</h3>',
+    '<p>Angin laut membawa bau garam dan solar tua ketika <mark class="desk-mark" data-comment-id="c1">lampu natrium yang berkedip di ujung dermaga tua</mark> mulai menyala satu per satu. Di meja kayu pos jaga, buku catatan kapal masih terbuka pada halaman kemarin.</p>',
+    '<p>Tidak ada pengumuman pengeras suara malam itu. Hanya langkah petugas tambat yang mengetuk papan dermaga dan suara tali tambang yang mengencang pelan.</p>',
+    '<h3>Suara Kapal Terakhir</h3>',
+    '<p>Dari balik kabut tipis, kapal barang bermuatan semen masuk mendekati bibir pelabuhan. Lampu sorotnya menyapu air yang keruh, lalu berhenti tepat di depan tiang besi nomor empat.</p>',
+    '<blockquote><mark class="desk-mark" data-comment-id="c2">Setiap naskah yang baik lahir dari keberanian memotong kalimat yang terlalu ramai.</mark></blockquote>',
+    '<h3>Catatan Sebelum Fajar</h3>',
+    '<p>Menjelang pukul tiga, pelabuhan kembali lengang. Penulis menutup buku catatan, memeriksa ulang tanggal pada halaman sudut kanan, lalu pulang sebelum fajar naik di balik gudang besi.</p>'
+  ].join('');
+
+  const DEFAULT_COMMENTS = [
+    {
+      id: 'c1',
+      author: 'Penyunting Naskah',
+      quote: 'lampu natrium yang berkedip di ujung dermaga tua',
+      body: 'Bayangan warnanya sudah kuat. Coba kurangi satu kata sifat pada kalimat berikutnya agar ritmenya lebih padat.',
+      resolved: false
+    },
+    {
+      id: 'c2',
+      author: 'Penyunting Bahasa',
+      quote: 'Setiap naskah yang baik lahir dari keberanian memotong kalimat yang terlalu ramai.',
+      body: 'Kutipan ini cocok dipindahkan menjadi kalimat pembuka bagian ketiga.',
+      resolved: false
+    }
+  ];
+
+  interface DeskComment {
+    id: string;
+    author: string;
+    quote: string;
+    body: string;
+    resolved: boolean;
+  }
+
+  interface DeskState {
+    title: string;
+    html: string;
+    comments: DeskComment[];
+  }
+
+  const ALLOWED_TAGS = new Set(['P', 'H3', 'BLOCKQUOTE', 'STRONG', 'B', 'EM', 'I', 'MARK', 'BR', 'UL', 'OL', 'LI']);
+
+  function sanitizeNodes(root: Element, keepMarks: boolean): void {
+    const children = Array.from(root.childNodes);
+    for (const node of children) {
+      if (node.nodeType === Node.TEXT_NODE) continue;
+      if (node.nodeType !== Node.ELEMENT_NODE) {
+        node.remove();
+        continue;
+      }
+      const el = node as HTMLElement;
+      let tag = el.tagName.toUpperCase();
+      if (tag === 'H1' || tag === 'H2') tag = 'H3';
+
+      if (tag === 'MARK' && !keepMarks) {
+        sanitizeNodes(el, false);
+        el.replaceWith(...Array.from(el.childNodes));
+        continue;
+      }
+
+      if (!ALLOWED_TAGS.has(tag)) {
+        sanitizeNodes(el, keepMarks);
+        if (tag === 'DIV') {
+          const p = document.createElement('p');
+          p.append(...Array.from(el.childNodes));
+          el.replaceWith(p);
+        } else {
+          el.replaceWith(...Array.from(el.childNodes));
+        }
+        continue;
+      }
+
+      if (tag !== el.tagName.toUpperCase()) {
+        const replacement = document.createElement(tag.toLowerCase());
+        replacement.append(...Array.from(el.childNodes));
+        el.replaceWith(replacement);
+        sanitizeNodes(replacement, keepMarks);
+        continue;
+      }
+
+      const commentId = el.getAttribute('data-comment-id');
+      for (const attr of Array.from(el.attributes)) {
+        el.removeAttribute(attr.name);
+      }
+      if (tag === 'MARK' && commentId) {
+        el.className = 'desk-mark';
+        el.setAttribute('data-comment-id', commentId);
+      }
+
+      sanitizeNodes(el, keepMarks);
+    }
+  }
+
+  function sanitizeHtmlString(raw: string, keepMarks = true): string {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(`<div>${raw}</div>`, 'text/html');
+    const wrapper = doc.body.firstElementChild;
+    if (!wrapper) return DEFAULT_BODY_HTML;
+    sanitizeNodes(wrapper, keepMarks);
+    const cleaned = wrapper.innerHTML.trim();
+    return cleaned.length > 0 ? cleaned : '<p></p>';
+  }
+
+  function cloneDefaultComments(): DeskComment[] {
+    return DEFAULT_COMMENTS.map((c) => ({ ...c }));
+  }
+
+  function loadStoredState(): DeskState {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        return { title: DEFAULT_TITLE, html: DEFAULT_BODY_HTML, comments: cloneDefaultComments() };
+      }
+      const parsed = JSON.parse(raw) as Partial<DeskState>;
+      const title = typeof parsed.title === 'string' && parsed.title.trim() ? parsed.title : DEFAULT_TITLE;
+      const html = typeof parsed.html === 'string' && parsed.html.trim()
+        ? sanitizeHtmlString(parsed.html, true)
+        : DEFAULT_BODY_HTML;
+      const comments = Array.isArray(parsed.comments)
+        ? parsed.comments.filter((c): c is DeskComment => (
+            Boolean(c) &&
+            typeof c.id === 'string' &&
+            typeof c.author === 'string' &&
+            typeof c.quote === 'string' &&
+            typeof c.body === 'string' &&
+            typeof c.resolved === 'boolean'
+          ))
+        : cloneDefaultComments();
+      return { title, html, comments };
+    } catch {
+      return { title: DEFAULT_TITLE, html: DEFAULT_BODY_HTML, comments: cloneDefaultComments() };
+    }
+  }
+
+  function initDeskPreview(): void {
+    const frame = document.getElementById('desk-frame');
+    const titleInput = document.getElementById('desk-doc-title') as HTMLInputElement | null;
+    const editor = document.getElementById('desk-editor') as HTMLDivElement | null;
+    const saveBadge = document.getElementById('desk-save-badge');
+    const saveStatus = document.getElementById('desk-save-status');
+    const wordCountEl = document.getElementById('desk-word-count');
+
+    const toggleOutlineBtn = document.getElementById('desk-toggle-outline') as HTMLButtonElement | null;
+    const toggleCommentsBtn = document.getElementById('desk-toggle-comments') as HTMLButtonElement | null;
+    const toggleFocusBtn = document.getElementById('desk-toggle-focus') as HTMLButtonElement | null;
+    const focusLabel = document.getElementById('desk-focus-label');
+    const toggleReaderBtn = document.getElementById('desk-toggle-reader') as HTMLButtonElement | null;
+    const resetBtn = document.getElementById('desk-reset-btn') as HTMLButtonElement | null;
+
+    const outlinePanel = document.getElementById('desk-outline-panel');
+    const commentsPanel = document.getElementById('desk-comments-panel');
+    const closeOutlineBtn = document.getElementById('desk-close-outline') as HTMLButtonElement | null;
+    const closeCommentsBtn = document.getElementById('desk-close-comments') as HTMLButtonElement | null;
+    const backdrop = document.getElementById('desk-drawer-backdrop');
+    const outlineList = document.getElementById('desk-outline-list');
+
+    const editorStage = document.getElementById('desk-editor-stage');
+    const readerStage = document.getElementById('desk-reader-stage');
+    const readerBar = document.getElementById('desk-reader-bar');
+    const readerMeta = document.getElementById('desk-reader-meta');
+    const readerTitle = document.getElementById('desk-reader-title');
+    const readerByline = document.getElementById('desk-reader-byline');
+    const readerBody = document.getElementById('desk-reader-body');
+    const previewDesktopBtn = document.getElementById('desk-preview-desktop') as HTMLButtonElement | null;
+    const previewMobileBtn = document.getElementById('desk-preview-mobile') as HTMLButtonElement | null;
+    const exitReaderBtn = document.getElementById('desk-exit-reader') as HTMLButtonElement | null;
+
+    const fmtBoldBtn = document.getElementById('desk-fmt-bold') as HTMLButtonElement | null;
+    const fmtItalicBtn = document.getElementById('desk-fmt-italic') as HTMLButtonElement | null;
+    const fmtH2Btn = document.getElementById('desk-fmt-h2') as HTMLButtonElement | null;
+    const fmtQuoteBtn = document.getElementById('desk-fmt-quote') as HTMLButtonElement | null;
+
+    const commentCountEl = document.getElementById('desk-comment-count');
+    const commentsList = document.getElementById('desk-comments-list');
+    const commentsEmpty = document.getElementById('desk-comments-empty');
+    const feedbackBanner = document.getElementById('desk-comment-feedback');
+    const feedbackText = document.getElementById('desk-comment-feedback-text');
+    const undoResolveBtn = document.getElementById('desk-undo-resolve') as HTMLButtonElement | null;
+    const commentForm = document.getElementById('desk-comment-form') as HTMLFormElement | null;
+    const commentInput = document.getElementById('desk-comment-input') as HTMLTextAreaElement | null;
+    const commentError = document.getElementById('desk-comment-error');
+    const selectionHint = document.getElementById('desk-selection-hint');
+
+    if (
+      !frame || !titleInput || !editor || !saveBadge || !saveStatus || !wordCountEl ||
+      !toggleOutlineBtn || !toggleCommentsBtn || !toggleFocusBtn || !focusLabel ||
+      !toggleReaderBtn || !resetBtn || !outlinePanel || !commentsPanel ||
+      !closeOutlineBtn || !closeCommentsBtn || !backdrop || !outlineList ||
+      !editorStage || !readerStage || !readerBar || !readerMeta || !readerTitle ||
+      !readerByline || !readerBody || !previewDesktopBtn || !previewMobileBtn ||
+      !exitReaderBtn || !fmtBoldBtn || !fmtItalicBtn || !fmtH2Btn || !fmtQuoteBtn ||
+      !commentCountEl || !commentsList || !commentsEmpty || !feedbackBanner ||
+      !feedbackText || !undoResolveBtn || !commentForm || !commentInput ||
+      !commentError || !selectionHint
+    ) {
+      return;
+    }
+
+    const desktopMedia = window.matchMedia('(min-width: 1024px)');
+    let state = loadStoredState();
+    let outlineOpen = desktopMedia.matches;
+    let commentsOpen = desktopMedia.matches;
+    let focusMode = false;
+    let readerMode = false;
+    let readerWidth: 'desktop' | 'mobile' = 'desktop';
+    let saveTimer: number | undefined;
+    let lastSaveAnnouncement = '';
+    let lastResolvedId: string | null = null;
+    let savedRange: Range | null = null;
+    let pendingQuoteText = '';
+    let lastDrawerTrigger: HTMLButtonElement | null = null;
+
+    function isReducedMotion(): boolean {
+      return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    }
+
+    function setSaveStatus(statusKey: 'saved' | 'saving' | 'offline', text: string): void {
+      saveBadge.setAttribute('data-save-state', statusKey);
+      if (lastSaveAnnouncement !== text) {
+        saveStatus.textContent = text;
+        lastSaveAnnouncement = text;
+      }
+    }
+
+    function getSavedText(): string {
+      return navigator.onLine ? 'Tersimpan di perangkat ini' : 'Luring. Tersimpan di perangkat ini';
+    }
+
+    function getSavedStateKey(): 'saved' | 'offline' {
+      return navigator.onLine ? 'saved' : 'offline';
+    }
+
+    function persistNow(): void {
+      if (saveTimer !== undefined) {
+        window.clearTimeout(saveTimer);
+        saveTimer = undefined;
+      }
+      state.title = titleInput.value.trim() || DEFAULT_TITLE;
+      state.html = sanitizeHtmlString(editor.innerHTML, true);
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        // Ignore storage quota errors in restricted browsing contexts.
+      }
+      setSaveStatus(getSavedStateKey(), getSavedText());
+    }
+
+    function scheduleAutosave(): void {
+      setSaveStatus('saving', 'Menyimpan...');
+      if (saveTimer !== undefined) {
+        window.clearTimeout(saveTimer);
+      }
+      saveTimer = window.setTimeout(() => {
+        persistNow();
+      }, 600);
+    }
+
+    function countWords(text: string): number {
+      const trimmed = text.trim();
+      if (!trimmed) return 0;
+      return trimmed.split(/\s+/).length;
+    }
+
+    function updateWordCountAndReader(): void {
+      const words = countWords(editor.innerText || '');
+      const minutes = Math.max(1, Math.ceil(words / 200));
+      wordCountEl.textContent = `${words} kata`;
+      readerMeta.textContent = `Estimasi waktu baca ${minutes} menit · ${words} kata`;
+      readerTitle.textContent = titleInput.value.trim() || DEFAULT_TITLE;
+      readerByline.textContent = `Pratinjau terbitan statis · Estimasi waktu baca ${minutes} menit`;
+      if (readerMode) {
+        readerBody.innerHTML = sanitizeHtmlString(editor.innerHTML, false);
+      }
+    }
+
+    function rebuildOutline(): void {
+      const headings = Array.from(editor.querySelectorAll('h3'));
+      outlineList.innerHTML = '';
+      if (headings.length === 0) {
+        const li = document.createElement('li');
+        const p = document.createElement('p');
+        p.className = 'desk-outline-empty';
+        p.textContent = 'Belum ada subjudul. Gunakan tombol Subjudul untuk menambah kerangka.';
+        li.appendChild(p);
+        outlineList.appendChild(li);
+        return;
+      }
+
+      headings.forEach((heading, index) => {
+        const headingText = heading.textContent?.trim() || `Bagian ${index + 1}`;
+        const li = document.createElement('li');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = `${index + 1}. ${headingText}`;
+        btn.addEventListener('click', () => {
+          if (!desktopMedia.matches) {
+            closeDrawers(false);
+          }
+          if (readerMode) {
+            setReaderMode(false);
+          }
+          heading.scrollIntoView({
+            behavior: isReducedMotion() ? 'auto' : 'smooth',
+            block: 'center'
+          });
+          heading.classList.add('desk-heading-flash');
+          heading.setAttribute('tabindex', '-1');
+          heading.focus({ preventScroll: true });
+          window.setTimeout(() => {
+            heading.classList.remove('desk-heading-flash');
+            heading.removeAttribute('tabindex');
+          }, 900);
+        });
+        li.appendChild(btn);
+        outlineList.appendChild(li);
+      });
+    }
+
+    function highlightPassage(commentId: string, quoteText: string): void {
+      if (!desktopMedia.matches) {
+        closeDrawers(false);
+      }
+      if (readerMode) {
+        setReaderMode(false);
+      }
+      const mark = editor.querySelector(`mark[data-comment-id="${CSS.escape(commentId)}"]`) as HTMLElement | null;
+      if (mark) {
+        mark.scrollIntoView({
+          behavior: isReducedMotion() ? 'auto' : 'smooth',
+          block: 'center'
+        });
+        mark.classList.add('desk-mark-flash');
+        window.setTimeout(() => mark.classList.remove('desk-mark-flash'), 950);
+        return;
+      }
+      // Fallback: scroll to paragraph containing matching quote text if mark was edited away.
+      const normalized = quoteText.trim();
+      if (normalized) {
+        const blocks = Array.from(editor.querySelectorAll('p, h3, blockquote')) as HTMLElement[];
+        const match = blocks.find((b) => (b.textContent || '').includes(normalized));
+        if (match) {
+          match.scrollIntoView({
+            behavior: isReducedMotion() ? 'auto' : 'smooth',
+            block: 'center'
+          });
+          match.classList.add('desk-heading-flash');
+          window.setTimeout(() => match.classList.remove('desk-heading-flash'), 950);
+        }
+      }
+    }
+
+    function syncMarksWithComments(): void {
+      const resolvedIds = new Set(state.comments.filter((c) => c.resolved).map((c) => c.id));
+      const marks = Array.from(editor.querySelectorAll('mark[data-comment-id]'));
+      for (const mark of marks) {
+        const id = mark.getAttribute('data-comment-id') || '';
+        if (resolvedIds.has(id)) {
+          (mark as HTMLElement).style.backgroundColor = 'transparent';
+          (mark as HTMLElement).style.textDecoration = 'underline dotted var(--control-border)';
+        } else {
+          (mark as HTMLElement).style.removeProperty('background-color');
+          (mark as HTMLElement).style.removeProperty('text-decoration');
+        }
+      }
+    }
+
+    function renderComments(): void {
+      const openComments = state.comments.filter((c) => !c.resolved);
+      commentCountEl.textContent = String(openComments.length);
+      commentsList.innerHTML = '';
+
+      if (openComments.length === 0) {
+        commentsEmpty.hidden = false;
+      } else {
+        commentsEmpty.hidden = true;
+        for (const comment of openComments) {
+          const card = document.createElement('div');
+          card.className = 'desk-comment-card';
+
+          const author = document.createElement('p');
+          author.className = 'desk-comment-author';
+          author.textContent = comment.author;
+          card.appendChild(author);
+
+          if (comment.quote) {
+            const quoteBtn = document.createElement('button');
+            quoteBtn.type = 'button';
+            quoteBtn.className = 'desk-comment-quote-btn';
+            quoteBtn.textContent = `"${comment.quote}"`;
+            quoteBtn.addEventListener('click', () => highlightPassage(comment.id, comment.quote));
+            card.appendChild(quoteBtn);
+          }
+
+          const body = document.createElement('p');
+          body.className = 'desk-comment-body';
+          body.textContent = comment.body;
+          card.appendChild(body);
+
+          const resolveBtn = document.createElement('button');
+          resolveBtn.type = 'button';
+          resolveBtn.className = 'desk-resolve-btn';
+          resolveBtn.textContent = 'Tandai selesai';
+          resolveBtn.addEventListener('click', () => {
+            comment.resolved = true;
+            lastResolvedId = comment.id;
+            feedbackText.textContent = 'Catatan ditandai selesai.';
+            feedbackBanner.hidden = false;
+            syncMarksWithComments();
+            renderComments();
+            scheduleAutosave();
+          });
+          card.appendChild(resolveBtn);
+
+          commentsList.appendChild(card);
+        }
+      }
+      syncMarksWithComments();
+    }
+
+    function getActiveDrawer(): HTMLElement | null {
+      if (desktopMedia.matches) return null;
+      if (outlineOpen) return outlinePanel;
+      if (commentsOpen) return commentsPanel;
+      return null;
+    }
+
+    function syncLayoutState(): void {
+      const isDesktop = desktopMedia.matches;
+      frame.setAttribute('data-focus', focusMode ? 'true' : 'false');
+      frame.setAttribute('data-mode', readerMode ? 'reader' : 'editor');
+      frame.setAttribute('data-outline-open', outlineOpen ? 'true' : 'false');
+      frame.setAttribute('data-comments-open', commentsOpen ? 'true' : 'false');
+
+      toggleOutlineBtn.setAttribute('aria-pressed', String(outlineOpen && !focusMode && !readerMode));
+      toggleCommentsBtn.setAttribute('aria-pressed', String(commentsOpen && !focusMode && !readerMode));
+      toggleFocusBtn.setAttribute('aria-pressed', String(focusMode));
+      focusLabel.textContent = focusMode ? 'Keluar Mode Fokus' : 'Mode Fokus';
+      toggleReaderBtn.setAttribute('aria-pressed', String(readerMode));
+
+      editorStage.hidden = readerMode;
+      readerStage.hidden = !readerMode;
+      readerBar.hidden = !readerMode;
+      readerStage.setAttribute('data-preview-width', readerWidth);
+      previewDesktopBtn.setAttribute('aria-pressed', String(readerWidth === 'desktop'));
+      previewMobileBtn.setAttribute('aria-pressed', String(readerWidth === 'mobile'));
+
+      if (isDesktop) {
+        backdrop.hidden = true;
+        outlinePanel.hidden = focusMode || readerMode || !outlineOpen;
+        commentsPanel.hidden = focusMode || readerMode || !commentsOpen;
+        outlinePanel.removeAttribute('role');
+        outlinePanel.removeAttribute('aria-modal');
+        commentsPanel.removeAttribute('role');
+        commentsPanel.removeAttribute('aria-modal');
+      } else {
+        const showOutlineDrawer = !focusMode && !readerMode && outlineOpen;
+        const showCommentsDrawer = !focusMode && !readerMode && commentsOpen;
+        outlinePanel.hidden = !showOutlineDrawer;
+        commentsPanel.hidden = !showCommentsDrawer;
+        backdrop.hidden = !(showOutlineDrawer || showCommentsDrawer);
+
+        if (showOutlineDrawer) {
+          outlinePanel.setAttribute('role', 'dialog');
+          outlinePanel.setAttribute('aria-modal', 'true');
+        } else {
+          outlinePanel.removeAttribute('role');
+          outlinePanel.removeAttribute('aria-modal');
+        }
+
+        if (showCommentsDrawer) {
+          commentsPanel.setAttribute('role', 'dialog');
+          commentsPanel.setAttribute('aria-modal', 'true');
+        } else {
+          commentsPanel.removeAttribute('role');
+          commentsPanel.removeAttribute('aria-modal');
+        }
+      }
+    }
+
+    function closeDrawers(returnFocus = true): void {
+      outlineOpen = false;
+      commentsOpen = false;
+      syncLayoutState();
+      if (returnFocus && lastDrawerTrigger) {
+        lastDrawerTrigger.focus();
+        lastDrawerTrigger = null;
+      }
+    }
+
+    function openMobileDrawer(target: 'outline' | 'comments', trigger: HTMLButtonElement): void {
+      lastDrawerTrigger = trigger;
+      outlineOpen = target === 'outline';
+      commentsOpen = target === 'comments';
+      syncLayoutState();
+      const panel = target === 'outline' ? outlinePanel : commentsPanel;
+      const closeBtn = target === 'outline' ? closeOutlineBtn : closeCommentsBtn;
+      window.requestAnimationFrame(() => {
+        if (!panel.hidden) closeBtn.focus();
+      });
+    }
+
+    function setReaderMode(enabled: boolean): void {
+      readerMode = enabled;
+      if (enabled) {
+        focusMode = false;
+        if (!desktopMedia.matches) {
+          outlineOpen = false;
+          commentsOpen = false;
+        }
+        updateWordCountAndReader();
+      }
+      syncLayoutState();
+    }
+
+    function captureEditorSelection(): void {
+      const sel = window.getSelection();
+      if (!sel || sel.rangeCount === 0) return;
+      const range = sel.getRangeAt(0);
+      if (!editor.contains(range.commonAncestorContainer)) return;
+      savedRange = range.cloneRange();
+      const selectedText = sel.toString().trim().replace(/\s+/g, ' ');
+      if (selectedText.length > 0 && selectedText.length <= 160) {
+        pendingQuoteText = selectedText;
+        selectionHint.textContent = `Tautan kutipan terpilih: "${selectedText}"`;
+      } else {
+        pendingQuoteText = '';
+        selectionHint.textContent = 'Catatan umum pada naskah (blok teks di lembar untuk menautkan kutipan).';
+      }
+    }
+
+    function restoreEditorSelection(): void {
+      editor.focus();
+      if (!savedRange) return;
+      const sel = window.getSelection();
+      if (!sel) return;
+      sel.removeAllRanges();
+      sel.addRange(savedRange);
+    }
+
+    function findEnclosingBlock(node: Node | null): HTMLElement | null {
+      let cur: Node | null = node;
+      while (cur && cur !== editor) {
+        if (cur.nodeType === Node.ELEMENT_NODE) {
+          const tag = (cur as HTMLElement).tagName.toUpperCase();
+          if (tag === 'P' || tag === 'H3' || tag === 'BLOCKQUOTE') {
+            return cur as HTMLElement;
+          }
+        }
+        cur = cur.parentNode;
+      }
+      return null;
+    }
+
+    function applyInlineCommand(command: 'bold' | 'italic'): void {
+      if (readerMode) setReaderMode(false);
+      restoreEditorSelection();
+      document.execCommand(command, false);
+      captureEditorSelection();
+      updateWordCountAndReader();
+      scheduleAutosave();
+    }
+
+    function toggleBlockTag(targetTag: 'H3' | 'BLOCKQUOTE'): void {
+      if (readerMode) setReaderMode(false);
+      restoreEditorSelection();
+      const sel = window.getSelection();
+      const anchorNode = sel && sel.rangeCount > 0 ? sel.getRangeAt(0).startContainer : null;
+      let block = findEnclosingBlock(anchorNode);
+
+      if (!block) {
+        const created = document.createElement(targetTag.toLowerCase());
+        created.textContent = targetTag === 'H3' ? 'Subjudul Baru' : 'Tulis kutipan penting di sini.';
+        editor.appendChild(created);
+        block = created;
+      } else {
+        const currentTag = block.tagName.toUpperCase();
+        const nextTag = currentTag === targetTag ? 'p' : targetTag.toLowerCase();
+        const replacement = document.createElement(nextTag);
+        replacement.innerHTML = block.innerHTML || '';
+        block.replaceWith(replacement);
+        block = replacement;
+      }
+
+      const range = document.createRange();
+      range.selectNodeContents(block);
+      range.collapse(false);
+      if (sel) {
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+      savedRange = range.cloneRange();
+      rebuildOutline();
+      updateWordCountAndReader();
+      scheduleAutosave();
+    }
+
+    titleInput.value = state.title;
+    editor.innerHTML = state.html;
+    rebuildOutline();
+    renderComments();
+    updateWordCountAndReader();
+    setSaveStatus(getSavedStateKey(), getSavedText());
+    syncLayoutState();
+
+    titleInput.addEventListener('input', () => {
+      updateWordCountAndReader();
+      scheduleAutosave();
+    });
+
+    editor.addEventListener('input', () => {
+      rebuildOutline();
+      updateWordCountAndReader();
+      scheduleAutosave();
+    });
+
+    editor.addEventListener('paste', (event: ClipboardEvent) => {
+      event.preventDefault();
+      const htmlData = event.clipboardData?.getData('text/html');
+      const plainData = event.clipboardData?.getData('text/plain') || '';
+      let cleanFragment = '';
+      if (htmlData) {
+        cleanFragment = sanitizeHtmlString(htmlData, false);
+      } else if (plainData) {
+        cleanFragment = plainData
+          .split(/\r?\n\r?\n/)
+          .map((para) => `<p>${para.replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c] || c))}</p>`)
+          .join('');
+      }
+      if (cleanFragment) {
+        document.execCommand('insertHTML', false, cleanFragment);
+        rebuildOutline();
+        updateWordCountAndReader();
+        scheduleAutosave();
+      }
+    });
+
+    editor.addEventListener('keydown', (event: KeyboardEvent) => {
+      const mod = event.ctrlKey || event.metaKey;
+      if (!mod) return;
+      const key = event.key.toLowerCase();
+      if (key === 'b') {
+        event.preventDefault();
+        applyInlineCommand('bold');
+      } else if (key === 'i') {
+        event.preventDefault();
+        applyInlineCommand('italic');
+      } else if (key === 's') {
+        event.preventDefault();
+        persistNow();
+      }
+    });
+
+    document.addEventListener('selectionchange', () => {
+      captureEditorSelection();
+    });
+
+    // Keep editor selection intact when clicking formatting buttons with mouse/touch.
+    [fmtBoldBtn, fmtItalicBtn, fmtH2Btn, fmtQuoteBtn].forEach((btn) => {
+      btn.addEventListener('mousedown', (e) => e.preventDefault());
+    });
+
+    fmtBoldBtn.addEventListener('click', () => applyInlineCommand('bold'));
+    fmtItalicBtn.addEventListener('click', () => applyInlineCommand('italic'));
+    fmtH2Btn.addEventListener('click', () => toggleBlockTag('H3'));
+    fmtQuoteBtn.addEventListener('click', () => toggleBlockTag('BLOCKQUOTE'));
+
+    toggleOutlineBtn.addEventListener('click', () => {
+      if (focusMode) focusMode = false;
+      if (readerMode) readerMode = false;
+      if (desktopMedia.matches) {
+        outlineOpen = !outlineOpen;
+        syncLayoutState();
+      } else if (outlineOpen) {
+        closeDrawers(true);
+      } else {
+        openMobileDrawer('outline', toggleOutlineBtn);
+      }
+    });
+
+    toggleCommentsBtn.addEventListener('click', () => {
+      if (focusMode) focusMode = false;
+      if (readerMode) readerMode = false;
+      if (desktopMedia.matches) {
+        commentsOpen = !commentsOpen;
+        syncLayoutState();
+      } else if (commentsOpen) {
+        closeDrawers(true);
+      } else {
+        openMobileDrawer('comments', toggleCommentsBtn);
+      }
+    });
+
+    closeOutlineBtn.addEventListener('click', () => closeDrawers(true));
+    closeCommentsBtn.addEventListener('click', () => closeDrawers(true));
+    backdrop.addEventListener('click', () => closeDrawers(true));
+
+    toggleFocusBtn.addEventListener('click', () => {
+      focusMode = !focusMode;
+      if (focusMode) {
+        readerMode = false;
+        if (!desktopMedia.matches) {
+          outlineOpen = false;
+          commentsOpen = false;
+        }
+      }
+      syncLayoutState();
+      if (focusMode) {
+        editor.focus();
+      }
+    });
+
+    toggleReaderBtn.addEventListener('click', () => setReaderMode(!readerMode));
+    exitReaderBtn.addEventListener('click', () => setReaderMode(false));
+
+    previewDesktopBtn.addEventListener('click', () => {
+      readerWidth = 'desktop';
+      syncLayoutState();
+    });
+
+    previewMobileBtn.addEventListener('click', () => {
+      readerWidth = 'mobile';
+      syncLayoutState();
+    });
+
+    resetBtn.addEventListener('click', () => {
+      state = {
+        title: DEFAULT_TITLE,
+        html: DEFAULT_BODY_HTML,
+        comments: cloneDefaultComments()
+      };
+      titleInput.value = state.title;
+      editor.innerHTML = state.html;
+      feedbackBanner.hidden = true;
+      lastResolvedId = null;
+      commentError.hidden = true;
+      commentInput.removeAttribute('aria-invalid');
+      commentInput.removeAttribute('aria-describedby');
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch {
+        // Ignore storage restrictions.
+      }
+      rebuildOutline();
+      renderComments();
+      updateWordCountAndReader();
+      setSaveStatus(getSavedStateKey(), 'Naskah awal dipulihkan');
+    });
+
+    commentInput.addEventListener('input', () => {
+      if (!commentError.hidden && commentInput.value.trim().length > 0) {
+        commentError.hidden = true;
+        commentInput.removeAttribute('aria-invalid');
+        commentInput.removeAttribute('aria-describedby');
+      }
+    });
+
+    commentForm.addEventListener('submit', (event: SubmitEvent) => {
+      event.preventDefault();
+      const text = commentInput.value.trim();
+      if (!text) {
+        commentError.hidden = false;
+        commentInput.setAttribute('aria-invalid', 'true');
+        commentInput.setAttribute('aria-describedby', 'desk-comment-error');
+        commentInput.focus();
+        return;
+      }
+
+      const id = `c-${Date.now()}`;
+      let linkedQuote = pendingQuoteText;
+      if (savedRange && pendingQuoteText && editor.contains(savedRange.commonAncestorContainer)) {
+        try {
+          const mark = document.createElement('mark');
+          mark.className = 'desk-mark';
+          mark.setAttribute('data-comment-id', id);
+          savedRange.surroundContents(mark);
+          linkedQuote = mark.textContent?.trim() || pendingQuoteText;
+        } catch {
+          // Cross-block selections keep quote text reference without splitting tags.
+        }
+      }
+
+      state.comments.push({
+        id,
+        author: 'Catatan Anda',
+        quote: linkedQuote,
+        body: text,
+        resolved: false
+      });
+
+      commentInput.value = '';
+      pendingQuoteText = '';
+      savedRange = null;
+      selectionHint.textContent = 'Catatan umum pada naskah (blok teks di lembar untuk menautkan kutipan).';
+      commentError.hidden = true;
+      commentInput.removeAttribute('aria-invalid');
+      commentInput.removeAttribute('aria-describedby');
+      renderComments();
+      updateWordCountAndReader();
+      persistNow();
+    });
+
+    undoResolveBtn.addEventListener('click', () => {
+      if (!lastResolvedId) return;
+      const target = state.comments.find((c) => c.id === lastResolvedId);
+      if (target) {
+        target.resolved = false;
+      }
+      lastResolvedId = null;
+      feedbackBanner.hidden = true;
+      renderComments();
+      scheduleAutosave();
+    });
+
+    // Global keyboard handling for mobile drawers: Escape to close + focus trap.
+    document.addEventListener('keydown', (event: KeyboardEvent) => {
+      const drawer = getActiveDrawer();
+      if (!drawer || drawer.hidden) return;
+
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeDrawers(true);
+        return;
+      }
+
+      if (event.key === 'Tab') {
+        const focusables = Array.from(
+          drawer.querySelectorAll<HTMLElement>(
+            'button:not(:disabled), [href], input:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'
+          )
+        ).filter((el) => el.offsetParent !== null);
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    });
+
+    // Keep desktop/mobile layout aligned when viewport crosses 1024px.
+    desktopMedia.addEventListener('change', (e) => {
+      if (e.matches) {
+        outlineOpen = !focusMode && !readerMode;
+        commentsOpen = !focusMode && !readerMode;
+      } else {
+        outlineOpen = false;
+        commentsOpen = false;
+      }
+      syncLayoutState();
+    });
+
+    window.addEventListener('online', () => setSaveStatus('saved', 'Tersimpan di perangkat ini'));
+    window.addEventListener('offline', () => setSaveStatus('offline', 'Luring. Tersimpan di perangkat ini'));
+  }
+
+  initDeskPreview();
+</script>
